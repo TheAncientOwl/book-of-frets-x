@@ -41,6 +41,8 @@ Please use the following conventions when naming your branches:
 ## 📜 Contribution Rules
 
 - JSON configuration files must be placed inside the `public/` directory.
+- For song additions, see the [song authoring skill](./.github/skills/song-authoring/SKILL.md) for the data, assets, and validation workflow.
+- The [BookOfFrets agent](./.github/agents/book-of-frets.agent.md) can help with project work and song additions.
 - Examples of branch names:
   - `configuration/add-new-theme` 🌈
   - `feature/songs-with-lyrics` ✨
