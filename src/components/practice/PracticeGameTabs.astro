@@ -9,9 +9,19 @@
  * @version 1.5
  * @description Navigation tabs for Practice minigames.
  */
+
+interface Props {
+  instrument?: 'guitar' | 'ukulele' | 'bass';
+}
+
+const { instrument = 'guitar' } = Astro.props;
 ---
 
-<div class='flex w-full bg-(--theme-page) p-1 rounded-lg mb-3 sm:mb-6 border border-(--theme-surface-hover)/50'>
+<div
+  data-practice-tabs
+  data-instrument={instrument}
+  class='flex w-full bg-(--theme-page) p-1 rounded-lg mb-3 sm:mb-6 border border-(--theme-surface-hover)/50'
+>
   <button
     id='tab-notes'
     aria-label='Switch to Note game'
@@ -39,7 +49,7 @@
   <button
     id='tab-progression'
     aria-label='Switch to Timed Progression Drill'
-    class='min-w-0 flex-1 px-1 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors text-(--theme-muted) hover:text-(--theme-text) cursor-pointer'
+    class={`min-w-0 flex-1 px-1 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors text-(--theme-muted) hover:text-(--theme-text) cursor-pointer ${instrument === 'bass' ? 'hidden' : ''}`}
     onclick='switchTab("progression")'
   >
     Chords
@@ -90,12 +100,21 @@
       });
     });
 
-    const savedTab = localStorage.getItem('v1-bfx-active-tab') as
+    const savedTab = localStorage.getItem(getTabStorageKey()) as
       'notes' | 'strings' | 'coordinates' | 'progression' | null;
 
-    if (savedTab) {
+    if (savedTab && !(savedTab === 'progression' && getPracticeInstrument() === 'bass')) {
       window.switchTab(savedTab, false);
     }
+  }
+
+  function getPracticeInstrument(): string {
+    return document.querySelector<HTMLElement>('[data-practice-tabs]')?.dataset.instrument ?? 'guitar';
+  }
+
+  function getTabStorageKey(): string {
+    const instrument = getPracticeInstrument();
+    return instrument === 'guitar' ? 'v1-bfx-active-tab' : `${instrument}-v1-bfx-active-tab`;
   }
 
   window.openModal = function (id: string): void {
@@ -174,7 +193,7 @@
     });
 
     if (save) {
-      localStorage.setItem('v1-bfx-active-tab', tab);
+      localStorage.setItem(getTabStorageKey(), tab);
     }
   };
 

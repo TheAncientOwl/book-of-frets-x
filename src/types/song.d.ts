@@ -15,6 +15,7 @@ export type TStrummingMove = '-' | 'D' | 'U' | 'Dx' | 'Ux' | 'X' | 'De' | 'Ue' |
 export type TStrummingPattern = TStrummingMove[];
 
 export type TAlignType = 'center' | 'flex-start' | 'flex-end';
+export type TSongInstrument = 'guitar' | 'ukulele' | 'bass';
 
 export type TStrummingChordsItem = string[][];
 
@@ -78,7 +79,7 @@ export type TResource = {
 export type TSong = {
   title: string;
   artists: string[];
-  instrument?: 'guitar' | 'ukulele';
+  instrument?: TSongInstrument;
   capo: number;
   chordIDs: string[];
   strumms: string[];
@@ -101,5 +102,5 @@ export type TSongsIndexEntry = {
   chordIDs: string[];
   type: string[];
   index?: number;
-  instrument?: 'guitar' | 'ukulele';
+  instrument?: TSongInstrument;
 };

@@ -15,24 +15,36 @@ import SongCard from '#components/songs-list/SongCard.astro';
 
 import type { TSongsIndexEntry } from '#types/song';
 import songsIndexData from '#public/songs/index.json';
+interface Props {
+  instrument?: NonNullable<TSongsIndexEntry['instrument']>;
+}
+
+const { instrument } = Astro.props;
 const songsIndex = (songsIndexData as { index: TSongsIndexEntry[] }).index;
+const visibleSongs = instrument
+  ? songsIndex.filter(song => (song.instrument ?? 'guitar') === instrument)
+  : songsIndex;
 
 const AboveTheFoldCount = 12;
 ---
 
 {
-  songsIndex.map((song, index) => (
-    <SongCard
-      index={index + 1}
-      preload={index + 1 <= AboveTheFoldCount}
-      title={song.title}
-      artists={song.artists}
-      directory={song.directory}
-      type={song.type}
-      instrument={song.instrument}
-      chordIDs={song.chordIDs}
-    />
-  ))
+  visibleSongs.length > 0 ? (
+    visibleSongs.map((song, index) => (
+      <SongCard
+        index={index + 1}
+        preload={index + 1 <= AboveTheFoldCount}
+        title={song.title}
+        artists={song.artists}
+        directory={song.directory}
+        type={song.type}
+        instrument={song.instrument}
+        chordIDs={song.chordIDs}
+      />
+    ))
+  ) : (
+    <p class='p-6 text-center text-sm text-(--theme-muted)'>No {instrument} songs yet.</p>
+  )
 }
 
 <script>

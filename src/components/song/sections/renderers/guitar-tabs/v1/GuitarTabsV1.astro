@@ -33,7 +33,11 @@ type TDisplayChord = {
 type TStringToFrets = Record<TStringKey, TFretNumber[]>;
 
 const tuningStrings: TStringKey[] =
-  instrument === 'ukulele' ? ['A', 'E', 'C', 'G'] : ['e', 'B', 'G', 'D', 'A', 'E'];
+  instrument === 'ukulele'
+    ? ['A', 'E', 'C', 'G']
+    : instrument === 'bass'
+      ? ['G', 'D', 'A', 'E']
+      : ['e', 'B', 'G', 'D', 'A', 'E'];
 
 const parseItems = (items: string): { stringsToFrets: TStringToFrets; chords: TDisplayChord[] } => {
   const stringsToFrets: TStringToFrets = {

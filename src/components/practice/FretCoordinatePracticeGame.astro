@@ -13,7 +13,7 @@
 import { Icon } from 'astro-icon/components';
 
 interface Props {
-  instrument?: 'guitar' | 'ukulele';
+  instrument?: 'guitar' | 'ukulele' | 'bass';
 }
 
 const { instrument = 'guitar' } = Astro.props;
@@ -345,11 +345,22 @@ const { instrument = 'guitar' } = Astro.props;
     }
   }
 
-  const isUkulele = document.getElementById('game-coordinates')?.dataset.instrument === 'ukulele';
-  const coordinateStorageKey = (key: string) => (isUkulele ? `ukulele-${key}` : key);
+  const instrument = document.getElementById('game-coordinates')?.dataset.instrument ?? 'guitar';
+  const isUkulele = instrument === 'ukulele';
+  const isBass = instrument === 'bass';
+  const coordinateStorageKey = (key: string) =>
+    instrument === 'guitar' ? key : `${instrument}-${key}`;
   const coordinateNotes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-  const openStringMidi = isUkulele ? [67, 60, 64, 69] : [40, 45, 50, 55, 59, 64];
-  const stringNames = isUkulele ? ['G', 'C', 'E', 'A'] : ['E', 'A', 'D', 'G', 'B', 'e'];
+  const openStringMidi = isUkulele
+    ? [67, 60, 64, 69]
+    : isBass
+      ? [28, 33, 38, 43]
+      : [40, 45, 50, 55, 59, 64];
+  const stringNames = isUkulele
+    ? ['G', 'C', 'E', 'A']
+    : isBass
+      ? ['E', 'A', 'D', 'G']
+      : ['E', 'A', 'D', 'G', 'B', 'e'];
   const notePitchClasses: Record<string, number> = {
     C: 0,
     'C#': 1,
@@ -637,11 +648,9 @@ const { instrument = 'guitar' } = Astro.props;
     { label: 'A♭', checked: true },
   ];
 
-  const isUkuleleSettings =
-    document.getElementById('game-coordinates')?.dataset.instrument === 'ukulele';
-  const coordinateSettingsKey = (key: string) => (isUkuleleSettings ? `ukulele-${key}` : key);
+  const coordinateSettingsKey = coordinateStorageKey;
   const defaultCoordinateStrings: StringConfig[] = (
-    isUkuleleSettings ? ['G', 'C', 'E', 'A'] : ['E', 'A', 'D', 'G', 'B', 'e']
+    isUkulele ? ['G', 'C', 'E', 'A'] : isBass ? ['E', 'A', 'D', 'G'] : ['E', 'A', 'D', 'G', 'B', 'e']
   ).map(name => ({ label: name, name, checked: true }));
 
   let coordinateNotesState: NoteConfig[] = loadCoordinateState(

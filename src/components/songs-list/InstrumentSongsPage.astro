@@ -1,0 +1,83 @@
+---
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2026                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file InstrumentSongsPage.astro
+ * @author Alexandru Delegeanu
+ * @version 1.0
+ * @description Shared instrument-filtered songs listing page.
+ */
+
+import '#styles/global.css';
+
+import { Icon } from 'astro-icon/components';
+import AppMenu from '#components/app-menu/AppMenu.astro';
+import SearchBar from '#components/common/SearchBar.astro';
+import SongsList from '#components/songs-list/SongsList.astro';
+import SongsListLayout from '#layouts/SongsListLayout.astro';
+import type { TSongsIndexEntry } from '#types/song';
+
+interface Props {
+  instrument: NonNullable<TSongsIndexEntry['instrument']>;
+}
+
+const { instrument } = Astro.props;
+const instrumentName = instrument === 'ukulele' ? 'Ukulele' : instrument === 'bass' ? 'Bass' : 'Guitar';
+---
+
+<SongsListLayout>
+  <AppMenu />
+  <div
+    id='songs-list-container'
+    class='bg-(--theme-page) w-dvw h-dvh overflow-hidden flex justify-center items-center'
+  >
+    <div
+      class='w-xl h-[100dvh] max-sm:w-dvw rounded-xl max-sm:rounded-none flex flex-col gap-4 justify-center items-center bg-(--theme-surface) p-[1em] max-sm:px-0 max-sm:pb-[0.2em] pt-8'
+    >
+      <h1 class='flex-none text-xl font-bold text-(--theme-accent)'>
+        {instrumentName} Songs
+      </h1>
+      <div class='flex-none w-[250px] relative flex items-center'>
+        <div class='w-full'>
+          <SearchBar placeholder='Search song / artist / type...' />
+        </div>
+        <button
+          id='filter-favorites-btn'
+          aria-label='Toggle Favorites Only'
+          type='button'
+          class='absolute left-full ml-2 top-1/2 -translate-y-1/2 p-2 rounded bg-(--theme-black)/5 hover:bg-(--theme-surface-hover) text-(--theme-accent-text)/90 border border-solid border-(--theme-accent-strong) transition-colors cursor-pointer select-none z-10'
+          title='Toggle Favorites Only'
+          data-active='false'
+        >
+          <Icon name='material-symbols:favorite-outline' class='h-[18px] w-[18px]' />
+        </button>
+      </div>
+      <div class='flex-1 w-full overflow-y-auto min-h-0'>
+        <SongsList instrument={instrument} />
+      </div>
+    </div>
+  </div>
+</SongsListLayout>
+
+<script>
+  const storageKey = 'book-of-frets-filter-favorites-active';
+  const toggleButton = document.getElementById('filter-favorites-btn');
+  let onlyFavorites = localStorage.getItem(storageKey) === 'true';
+
+  function updateFavoritesFilter(nextState: boolean): void {
+    onlyFavorites = nextState;
+    toggleButton?.setAttribute('data-active', String(onlyFavorites));
+    toggleButton?.classList.toggle('text-(--theme-success)', onlyFavorites);
+  }
+
+  updateFavoritesFilter(onlyFavorites);
+  toggleButton?.addEventListener('click', () => {
+    updateFavoritesFilter(!onlyFavorites);
+    localStorage.setItem(storageKey, String(onlyFavorites));
+    document.dispatchEvent(
+      new CustomEvent('favorites-toggle', { detail: { onlyFavorites } }),
+    );
+  });
+</script>

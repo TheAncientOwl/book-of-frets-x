@@ -83,6 +83,12 @@ const { id = 'main-nav-list' } = Astro.props;
             <span>Practice</span>
           </a>
         </li>
+        <li class='col-span-2'>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}guitar/songs` class='menu-link'>
+            <Icon name='material-symbols:library-music' class='menu-icon' />
+            <span>Songs</span>
+          </a>
+        </li>
       </ul>
     </li>
     <li class='instrument-card'>
@@ -113,6 +119,44 @@ const { id = 'main-nav-list' } = Astro.props;
           <a data-nav-item href=`${import.meta.env.BASE_URL}ukulele/practice` class='menu-link'>
             <Icon name='material-symbols:track-changes' class='menu-icon' />
             <span>Practice</span>
+          </a>
+        </li>
+        <li class='col-span-2'>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}ukulele/songs` class='menu-link'>
+            <Icon name='material-symbols:library-music' class='menu-icon' />
+            <span>Songs</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+    <li class='instrument-card'>
+      <h2 class='instrument-heading'>
+        <Icon name='material-symbols:music-note' class='h-4 w-4' />
+        Bass
+      </h2>
+      <ul class='m-0 grid list-none grid-cols-2 gap-2 p-0'>
+        <li>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/fretboard` class='menu-link'>
+            <Icon name='material-symbols:music-note' class='menu-icon' />
+            <span>Fretboard</span>
+          </a>
+        </li>
+        <li>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/tuner` class='menu-link'>
+            <Icon name='material-symbols:tune' class='menu-icon' />
+            <span>Tuner</span>
+          </a>
+        </li>
+        <li>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/practice` class='menu-link'>
+            <Icon name='material-symbols:track-changes' class='menu-icon' />
+            <span>Practice</span>
+          </a>
+        </li>
+        <li>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/songs` class='menu-link col-span-2'>
+            <Icon name='material-symbols:library-music' class='menu-icon' />
+            <span>Songs</span>
           </a>
         </li>
       </ul>

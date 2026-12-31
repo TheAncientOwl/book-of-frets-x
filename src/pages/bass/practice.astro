@@ -1,0 +1,63 @@
+---
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2026                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file bass/practice.astro
+ * @author Alexandru Delegeanu
+ * @version 1.0
+ * @description Bass practice games for standard E-A-D-G tuning.
+ */
+
+import '#styles/global.css';
+import '#components/common/checkbox.css';
+
+import { Icon } from 'astro-icon/components';
+import IconButton from '#components/common/IconButton.astro';
+import PageHeader from '#components/common/PageHeader.astro';
+import PracticeGameTabs from '#components/practice/PracticeGameTabs.astro';
+import NotePracticeGame from '#components/practice/NotePracticeGame.astro';
+import NoteStringPracticeGame from '#components/practice/NoteStringPracticeGame.astro';
+import FretCoordinatePracticeGame from '#components/practice/FretCoordinatePracticeGame.astro';
+import TimedProgressionDrill from '#components/practice/TimedProgressionDrill.astro';
+import PracticeHeatMap from '#components/practice/PracticeHeatMap.astro';
+import GeneralLayout from '#layouts/GeneralLayout.astro';
+---
+
+<GeneralLayout>
+  <div class='bg-(--theme-page) min-h-dvh flex flex-col items-center text-(--theme-text)'>
+    <div class='w-full max-w-xl min-h-dvh flex flex-col items-center bg-(--theme-surface) p-3 sm:p-6 pt-6 sm:rounded-xl shadow-2xl'>
+      <PageHeader>
+        <Icon name='material-symbols:music-note' class='w-[22px] h-[22px] text-(--theme-accent-strong)/80' />
+        Bass Practice
+        <IconButton slot='action' label='Settings' onclick='openActiveSettingsModal()'>
+          <Icon name='material-symbols:settings' class='w-[20px] h-[20px]' />
+        </IconButton>
+      </PageHeader>
+
+      <p class='text-(--theme-muted) text-sm mb-3 sm:mb-6 text-center'>
+        Practice notes and fret positions in standard E-A-D-G tuning.
+      </p>
+
+      <PracticeGameTabs instrument='bass' />
+      <NotePracticeGame instrument='bass' />
+      <NoteStringPracticeGame instrument='bass' />
+      <FretCoordinatePracticeGame instrument='bass' />
+      <TimedProgressionDrill instrument='bass' />
+      <PracticeHeatMap instrument='bass' />
+    </div>
+  </div>
+</GeneralLayout>
+
+<style>
+  .number-stepper-input {
+    -moz-appearance: textfield;
+  }
+
+  .number-stepper-input::-webkit-inner-spin-button,
+  .number-stepper-input::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+</style>

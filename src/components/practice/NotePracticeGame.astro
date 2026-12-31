@@ -14,7 +14,7 @@ import { Icon } from 'astro-icon/components';
 import Fretboard from '#components/common/Fretboard.astro';
 
 interface Props {
-  instrument?: 'guitar' | 'ukulele';
+  instrument?: 'guitar' | 'ukulele' | 'bass';
 }
 
 const { instrument = 'guitar' } = Astro.props;
@@ -278,9 +278,12 @@ const { instrument = 'guitar' } = Astro.props;
     { label: 'A♭', checked: true },
   ];
 
+  const instrument = document.getElementById('game-notes')?.dataset.instrument ?? 'guitar';
+  const instrumentStateKey = (key: string) =>
+    instrument === 'guitar' ? key : `${instrument}-${key}`;
   let notesState: NoteConfig[] = loadState('v1-bfx-notes-state', defaultNotes);
-  let notesCountSetting = Number(localStorage.getItem('v1-bfx-notes-count-setting') || '1');
-  let maxFretSetting = Number(localStorage.getItem('v1-bfx-max-fret-setting') || '12');
+  let notesCountSetting = Number(localStorage.getItem(instrumentStateKey('v1-bfx-notes-count-setting')) || '1');
+  let maxFretSetting = Number(localStorage.getItem(instrumentStateKey('v1-bfx-max-fret-setting')) || '12');
   let currentPromptNotes: string[] = [];
   let remainingTargetBadgesCount = 0;
 
@@ -290,7 +293,7 @@ const { instrument = 'guitar' } = Astro.props;
 
   function loadState<T>(key: string, fallback: T): T {
     try {
-      const saved = localStorage.getItem(key);
+      const saved = localStorage.getItem(instrumentStateKey(key));
       return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(fallback));
     } catch {
       return JSON.parse(JSON.stringify(fallback));
@@ -299,7 +302,7 @@ const { instrument = 'guitar' } = Astro.props;
 
   function saveState(key: string, data: unknown): void {
     try {
-      localStorage.setItem(key, JSON.stringify(data));
+      localStorage.setItem(instrumentStateKey(key), JSON.stringify(data));
     } catch (error) {
       console.error('Failed to save state to localStorage', error);
     }
@@ -349,7 +352,7 @@ const { instrument = 'guitar' } = Astro.props;
   window.updateNotesCount = (val: string): void => {
     const parsed = parseInt(val, 10);
     notesCountSetting = Number.isNaN(parsed) ? 1 : Math.max(1, Math.min(17, parsed));
-    localStorage.setItem('v1-bfx-notes-count-setting', notesCountSetting.toString());
+    localStorage.setItem(instrumentStateKey('v1-bfx-notes-count-setting'), notesCountSetting.toString());
 
     const input = document.getElementById('notes-count-input') as HTMLInputElement | null;
     if (input) input.value = notesCountSetting.toString();
@@ -358,7 +361,7 @@ const { instrument = 'guitar' } = Astro.props;
   window.updateMaxFret = (val: string): void => {
     const parsed = parseInt(val, 10);
     maxFretSetting = Number.isNaN(parsed) ? 12 : Math.max(1, Math.min(24, parsed));
-    localStorage.setItem('v1-bfx-max-fret-setting', maxFretSetting.toString());
+    localStorage.setItem(instrumentStateKey('v1-bfx-max-fret-setting'), maxFretSetting.toString());
 
     const input = document.getElementById('max-fret-input') as HTMLInputElement | null;
     if (input) input.value = maxFretSetting.toString();

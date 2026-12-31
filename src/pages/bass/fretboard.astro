@@ -1,0 +1,28 @@
+---
+/**
+ * --------------------------------------------------------------------------- *
+ *                       Copyright (c) by BookOfFretsX 2026                    *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file bass/fretboard.astro
+ * @description Bass fretboard note explorer in standard E-A-D-G tuning.
+ */
+
+import '#styles/global.css';
+import { Icon } from 'astro-icon/components';
+import PageHeader from '#components/common/PageHeader.astro';
+import Fretboard from '#components/common/Fretboard.astro';
+import GeneralLayout from '#layouts/GeneralLayout.astro';
+---
+
+<GeneralLayout>
+  <div class='bg-(--theme-page) min-h-dvh flex justify-center text-(--theme-text)'>
+    <div class='w-full max-w-xl flex flex-col items-center bg-(--theme-surface) p-6 rounded-xl shadow-2xl'>
+      <PageHeader>
+        <Icon name='material-symbols:music-note' class='w-5.5 h-5.5 text-(--theme-accent-strong)/80' />
+        Bass Fretboard
+      </PageHeader>
+      <Fretboard id='bass-fretboard' instrument='bass' showFretCountControl={true} />
+    </div>
+  </div>
+</GeneralLayout>

@@ -20,6 +20,8 @@ BookOfFrets is a web-based application designed to help guitar enthusiasts learn
 - **📺 Video Resources:** Learn how to play songs with helpful video tutorials.
 - **⏱️ Practice Drills:** Practice notes, fret positions, and chord progressions with tap-to-view chord diagrams and a metronome that gradually increases tempo.
 - **🔥 Weak Spots Heat Map:** Review commonly missed fretboard positions and self-reported chord misses; practice history is saved locally per instrument.
+- **🎸 Bass Support:** Explore a four-string bass fretboard and tune to standard E-A-D-G tuning.
+- **🎯 Bass Practice:** Practice notes and fret positions using bass-specific standard tuning.
 
 ## 🛠️ Main Feature
 

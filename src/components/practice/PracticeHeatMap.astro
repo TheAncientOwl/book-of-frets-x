@@ -71,7 +71,11 @@ const { instrument = 'guitar' } = Astro.props;
   const fretboard = document.getElementById('practice-heatmap-fretboard');
   const instrument = (panel?.dataset.instrument ?? 'guitar') as PracticeInstrument;
   const stringNames =
-    instrument === 'ukulele' ? ['G', 'C', 'E', 'A'] : ['E', 'A', 'D', 'G', 'B', 'e'];
+    instrument === 'ukulele'
+      ? ['G', 'C', 'E', 'A']
+      : instrument === 'bass'
+        ? ['E', 'A', 'D', 'G']
+        : ['E', 'A', 'D', 'G', 'B', 'e'];
   const chordList = document.getElementById('heatmap-chords');
   const emptyMessage = document.getElementById('heatmap-empty');
 

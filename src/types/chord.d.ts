@@ -12,7 +12,7 @@
 
 import type { TGuitarString, TUkuleleString } from '#types/common';
 
-export type TChordInstrument = 'guitar' | 'ukulele';
+export type TChordInstrument = 'guitar' | 'ukulele' | 'bass';
 export type TChordString = TGuitarString | TUkuleleString;
 export type TFret = Partial<Record<TChordString, number>>;
 

@@ -35,7 +35,7 @@
     },
     "instrument": {
       "type": "string",
-      "enum": ["guitar", "ukulele"],
+      "enum": ["guitar", "ukulele", "bass"],
       "default": "guitar"
     },
     "notes": {

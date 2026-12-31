@@ -1,4 +1,4 @@
-export type PracticeInstrument = 'guitar' | 'ukulele';
+export type PracticeInstrument = 'guitar' | 'ukulele' | 'bass';
 
 type SpotMiss = {
   note: string;
@@ -43,7 +43,7 @@ function isPracticeMistakes(value: unknown): value is PracticeMistakes {
 }
 
 function getStorageKey(instrument: PracticeInstrument): string {
-  return instrument === 'ukulele' ? `ukulele-${STORAGE_KEY}` : STORAGE_KEY;
+  return instrument === 'guitar' ? STORAGE_KEY : `${instrument}-${STORAGE_KEY}`;
 }
 
 function loadMistakes(instrument: PracticeInstrument): PracticeMistakes {

@@ -16,6 +16,7 @@ import UkuleleIcon from '#components/common/UkuleleIcon.astro';
 import OpenPDFButton from '#components/song/buttons/OpenPDFButton.astro';
 import FetchLyricsButton from '#components/song/buttons/FetchLyricsButton.astro';
 import YouTubeButton from '#components/song/buttons/YouTubeButton.astro';
+import type { TSongInstrument } from '#types/song';
 
 interface Resource {
   alias: string;
@@ -33,7 +34,7 @@ interface Props {
   pdf: boolean;
   res: Resource[];
   directory: string;
-  instrument?: 'guitar' | 'ukulele';
+  instrument?: TSongInstrument;
   lyricsShown: boolean;
 }
 
@@ -117,6 +118,16 @@ const typeToIcon: Record<string, string> = {
             <UkuleleIcon class='w-4 h-4 text-(--theme-accent-text)/90' />
             <span class='absolute left-1/2 -translate-x-1/2 bottom-full mb-1 px-2 py-1 text-xs rounded border border-solid border-(--theme-accent-strong) bg-(--theme-surface) text-(--theme-accent-text)/90 opacity-0 pointer-events-none group-hover/ukulele-tooltip:opacity-100 transition-opacity whitespace-nowrap z-30'>
               Ukulele
+            </span>
+          </div>
+        )
+      }
+      {
+        props.instrument === 'bass' && (
+          <div class='relative group/bass-tooltip cursor-help'>
+            <Icon name='material-symbols:music-note' class='w-4 h-4 text-(--theme-accent-text)/90' />
+            <span class='absolute left-1/2 -translate-x-1/2 bottom-full mb-1 px-2 py-1 text-xs rounded border border-solid border-(--theme-accent-strong) bg-(--theme-surface) text-(--theme-accent-text)/90 opacity-0 pointer-events-none group-hover/bass-tooltip:opacity-100 transition-opacity whitespace-nowrap z-30'>
+              Bass
             </span>
           </div>
         )

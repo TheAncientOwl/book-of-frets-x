@@ -14,7 +14,7 @@ import Checkbox from '#components/common/Checkbox.astro';
 
 interface Props {
   id?: string;
-  instrument?: 'guitar' | 'ukulele';
+  instrument?: 'guitar' | 'ukulele' | 'bass';
   showControls?: boolean;
   showFretCountControl?: boolean;
   compact?: boolean;
@@ -62,9 +62,18 @@ const fretboardData = [
   { fret: 24, marker: 'double' },
 ].filter(f => f.fret <= maxFret);
 
-const openStringMidi = instrument === 'ukulele' ? [67, 60, 64, 69] : [40, 45, 50, 55, 59, 64];
+const openStringMidi =
+  instrument === 'ukulele'
+    ? [67, 60, 64, 69]
+    : instrument === 'bass'
+      ? [28, 33, 38, 43]
+      : [40, 45, 50, 55, 59, 64];
 const stringLabels =
-  instrument === 'ukulele' ? ['G', 'C', 'E', 'A'] : ['E', 'A', 'D', 'G', 'B', 'e'];
+  instrument === 'ukulele'
+    ? ['G', 'C', 'E', 'A']
+    : instrument === 'bass'
+      ? ['E', 'A', 'D', 'G']
+      : ['E', 'A', 'D', 'G', 'B', 'e'];
 const notesList = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const fretboardRows = fretboardData.map(fretInfo => ({
   ...fretInfo,
@@ -196,11 +205,13 @@ const sharpToFlatMap: Record<string, string> = {
 
             {fretInfo.notes.map((note, stringIndex) => {
               const stringThicknessClass =
-                stringLabels.length === 4
-                  ? ['w-[2.5px]', 'w-[2px]', 'w-[1.5px]', 'w-[1px]'][stringIndex]
-                  : ['w-[3px]', 'w-[2.5px]', 'w-[2px]', 'w-[1.5px]', 'w-[1px]', 'w-[1px]'][
-                      stringIndex
-                    ];
+                instrument === 'bass'
+                  ? ['w-[4px]', 'w-[3px]', 'w-[2px]', 'w-[1.5px]'][stringIndex]
+                  : stringLabels.length === 4
+                    ? ['w-[2.5px]', 'w-[2px]', 'w-[1.5px]', 'w-[1px]'][stringIndex]
+                    : ['w-[3px]', 'w-[2.5px]', 'w-[2px]', 'w-[1.5px]', 'w-[1px]', 'w-[1px]'][
+                        stringIndex
+                      ];
               const isAccidental = note.includes('#');
               const flatNote = isAccidental ? sharpToFlatMap[note] : note;
 
@@ -337,6 +348,7 @@ const sharpToFlatMap: Record<string, string> = {
   const STRING_BASE_MIDI_BY_INSTRUMENT: Record<string, number[]> = {
     guitar: [40, 45, 50, 55, 59, 64],
     ukulele: [67, 60, 64, 69],
+    bass: [28, 33, 38, 43],
   };
   const NOTES_LIST = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const NOTE_TO_PITCH_CLASS: Record<string, number> = {
@@ -401,7 +413,8 @@ const sharpToFlatMap: Record<string, string> = {
     const persist = root.dataset.persist === 'true';
     const interactive = root.dataset.interactive !== 'false';
     const instrument = root.dataset.instrument ?? 'guitar';
-    const storageKey = (key: string) => (instrument === 'ukulele' ? `ukulele-${key}` : key);
+    const storageKey = (key: string) =>
+      instrument === 'guitar' ? key : `${instrument}-${key}`;
     let selectedNote: string | null = persist
       ? localStorage.getItem(storageKey('v1-bfx-selected-note'))
       : null;

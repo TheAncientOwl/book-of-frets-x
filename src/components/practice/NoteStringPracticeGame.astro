@@ -14,7 +14,7 @@ import { Icon } from 'astro-icon/components';
 import Fretboard from '#components/common/Fretboard.astro';
 
 interface Props {
-  instrument?: 'guitar' | 'ukulele';
+  instrument?: 'guitar' | 'ukulele' | 'bass';
 }
 
 const { instrument = 'guitar' } = Astro.props;
@@ -401,20 +401,30 @@ const { instrument = 'guitar' } = Astro.props;
     { label: 'A♭', checked: true },
   ];
 
-  const isUkulele = document.getElementById('game-strings')?.dataset.instrument === 'ukulele';
+  const instrument = document.getElementById('game-strings')?.dataset.instrument ?? 'guitar';
+  const isUkulele = instrument === 'ukulele';
+  const isBass = instrument === 'bass';
   const defaultStrings: StringConfig[] = (
-    isUkulele ? ['G', 'C', 'E', 'A'] : ['E', 'A', 'D', 'G', 'B', 'e']
+    isUkulele ? ['G', 'C', 'E', 'A'] : isBass ? ['E', 'A', 'D', 'G'] : ['E', 'A', 'D', 'G', 'B', 'e']
   ).map(name => ({ label: name, name, checked: true }));
 
   function instrumentStateKey(key: string): string {
-    return isUkulele ? `ukulele-${key}` : key;
+    return instrument === 'guitar' ? key : `${instrument}-${key}`;
+  }
+
+  function getInstrumentSetting(key: string): string | null {
+    return localStorage.getItem(instrument === 'bass' ? instrumentStateKey(key) : key);
+  }
+
+  function setInstrumentSetting(key: string, value: string): void {
+    localStorage.setItem(instrument === 'bass' ? instrumentStateKey(key) : key, value);
   }
 
   let stringNotesState: NoteConfig[] = loadState('v1-bfx-string-notes-state', defaultNotes);
   let stringsState: StringConfig[] = loadState('v1-bfx-strings-state', defaultStrings);
 
   const savedStringsCount = parseInt(
-    localStorage.getItem('v1-bfx-strings-count-setting') || '1',
+    getInstrumentSetting('v1-bfx-strings-count-setting') || '1',
     10,
   );
   let stringsCountSetting = Number.isNaN(savedStringsCount)
@@ -422,17 +432,17 @@ const { instrument = 'guitar' } = Astro.props;
     : Math.max(1, Math.min(20, savedStringsCount));
 
   let pitchToleranceSetting = parseInt(
-    localStorage.getItem('v1-bfx-pitch-tolerance-setting') || '35',
+    getInstrumentSetting('v1-bfx-pitch-tolerance-setting') || '35',
     10,
   );
 
   let nextNoteDelaySetting = parseInt(
-    localStorage.getItem('v1-bfx-strings-next-note-delay-setting') || '500',
+    getInstrumentSetting('v1-bfx-strings-next-note-delay-setting') || '500',
     10,
   );
 
   let stringsGameMode: 'live' | 'silent' =
-    (localStorage.getItem('v1-bfx-strings-game-mode') as 'live' | 'silent') || 'live';
+    (getInstrumentSetting('v1-bfx-strings-game-mode') as 'live' | 'silent') || 'live';
 
   function loadState<T>(key: string, fallback: T): T {
     try {
@@ -513,19 +523,19 @@ const { instrument = 'guitar' } = Astro.props;
   window.updateStringsCount = (val: string): void => {
     const parsed = parseInt(val, 10);
     stringsCountSetting = Number.isNaN(parsed) ? 1 : Math.max(1, Math.min(20, parsed));
-    localStorage.setItem('v1-bfx-strings-count-setting', stringsCountSetting.toString());
+    setInstrumentSetting('v1-bfx-strings-count-setting', stringsCountSetting.toString());
   };
 
   window.updatePitchTolerance = (val: string): void => {
     const parsed = parseInt(val, 10);
     pitchToleranceSetting = Number.isNaN(parsed) ? 35 : Math.max(5, Math.min(100, parsed));
-    localStorage.setItem('v1-bfx-pitch-tolerance-setting', pitchToleranceSetting.toString());
+    setInstrumentSetting('v1-bfx-pitch-tolerance-setting', pitchToleranceSetting.toString());
   };
 
   window.updateNextNoteDelay = (val: string): void => {
     const parsed = parseInt(val, 10);
     nextNoteDelaySetting = Number.isNaN(parsed) ? 500 : Math.max(0, Math.min(3000, parsed));
-    localStorage.setItem('v1-bfx-strings-next-note-delay-setting', nextNoteDelaySetting.toString());
+    setInstrumentSetting('v1-bfx-strings-next-note-delay-setting', nextNoteDelaySetting.toString());
   };
 
   window.updateStringState = (idx: number, val: boolean): void => {
@@ -559,7 +569,11 @@ const { instrument = 'guitar' } = Astro.props;
     foundFret?: number;
   }
 
-  const STRING_BASE_MIDI: number[] = isUkulele ? [67, 60, 64, 69] : [40, 45, 50, 55, 59, 64];
+  const STRING_BASE_MIDI: number[] = isUkulele
+    ? [67, 60, 64, 69]
+    : isBass
+      ? [28, 33, 38, 43]
+      : [40, 45, 50, 55, 59, 64];
 
   const NOTE_TO_SEMITONE: Record<string, number> = {
     C: 0,
@@ -595,7 +609,7 @@ const { instrument = 'guitar' } = Astro.props;
   let stringsPracticeIndex = 0;
   let stringsPracticeRunning = false;
   let isProcessingAdvance = false;
-  let stringsMicEnabled = localStorage.getItem('v1-bfx-strings-mic-enabled') !== 'false';
+  let stringsMicEnabled = getInstrumentSetting('v1-bfx-strings-mic-enabled') !== 'false';
 
   let micStream: MediaStream | null = null;
   let micAudioContext: AudioContext | null = null;
@@ -689,7 +703,7 @@ const { instrument = 'guitar' } = Astro.props;
 
     if (rms < 0.0015) return { frequency: null, rms };
 
-    const minFrequency = 70;
+    const minFrequency = isBass ? 35 : 70;
     const maxFrequency = 1400;
     const minLag = Math.floor(sampleRate / maxFrequency);
     const maxLag = Math.min(Math.floor(sampleRate / minFrequency), size - 2);
@@ -808,7 +822,7 @@ const { instrument = 'guitar' } = Astro.props;
 
   window.switchStringsGameMode = (mode: 'live' | 'silent'): void => {
     stringsGameMode = mode;
-    localStorage.setItem('v1-bfx-strings-game-mode', mode);
+    setInstrumentSetting('v1-bfx-strings-game-mode', mode);
 
     const liveBtn = document.getElementById('mode-btn-live');
     const silentBtn = document.getElementById('mode-btn-silent');
@@ -875,7 +889,7 @@ const { instrument = 'guitar' } = Astro.props;
     }
 
     stringsMicEnabled = !stringsMicEnabled;
-    localStorage.setItem('v1-bfx-strings-mic-enabled', stringsMicEnabled.toString());
+    setInstrumentSetting('v1-bfx-strings-mic-enabled', stringsMicEnabled.toString());
 
     updateStringsMicToggle();
     updateStringsMicStatus(
