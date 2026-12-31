@@ -7,7 +7,7 @@
  *
  * @file NavigationList.astro
  * @author Alexandru Delegeanu
- * @version 1.6
+ * @version 1.7
  * @description Native navigation links layer handling session storage metrics.
  */
 
@@ -159,7 +159,7 @@ const { id = 'main-nav-list' } = Astro.props;
     color: var(--theme-accent);
   }
 
-  .menu-icon {
+  :global(.menu-icon) {
     width: 1.15rem;
     height: 1.15rem;
     flex: none;
