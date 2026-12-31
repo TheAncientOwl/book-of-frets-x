@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file NotePracticeGame.astro
  * @author Alexandru Delegeanu
- * @version 1.11
+ * @version 1.12
  * @description Single-note Practice game panel with completion feedback.
  */
 
@@ -20,7 +20,7 @@ interface Props {
 const { instrument = 'guitar' } = Astro.props;
 ---
 
-<div id='game-notes' class='w-full flex-1 flex flex-col items-center'>
+<div id='game-notes' data-instrument={instrument} class='w-full flex-1 flex flex-col items-center'>
   <section
     id='notes-game-container'
     class='w-full flex-1 bg-(--theme-page)/80 rounded-xl py-6 px-3 flex flex-col items-center border border-(--theme-surface-hover)/40 relative shadow-inner transition-all duration-300'
@@ -202,6 +202,8 @@ const { instrument = 'guitar' } = Astro.props;
 </div>
 
 <script>
+  import { recordSpotMiss, type PracticeInstrument } from './practice-mistakes';
+
   declare global {
     interface Window {
       updateNoteState: (idx: number, val: boolean) => void;
@@ -613,6 +615,14 @@ const { instrument = 'guitar' } = Astro.props;
         handleCompletionFeedback();
       }
     } else {
+      const instrument = (document.getElementById('game-notes')?.dataset.instrument ??
+        'guitar') as PracticeInstrument;
+      recordSpotMiss(
+        instrument,
+        tappedNote,
+        Number(badge.dataset.string),
+        Number(badge.dataset.fret),
+      );
       badge.style.setProperty('background-color', 'var(--theme-error-strong)', 'important');
       badge.style.setProperty('border-color', 'var(--theme-error)', 'important');
       badge.style.setProperty('color', 'var(--theme-text)', 'important');

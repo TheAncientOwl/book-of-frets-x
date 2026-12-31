@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file NoteStringPracticeGame.astro
  * @author Alexandru Delegeanu
- * @version 1.10
+ * @version 1.11
  * @description Note-and-string Practice game panel with Live and Silent modes configured in Settings.
  */
 
@@ -26,9 +26,7 @@ const { instrument = 'guitar' } = Astro.props;
   class='w-full flex-1 flex-col items-center'
   style='display: none'
 >
-  <section
-    class='w-full flex-1 bg-(--theme-page)/80 rounded-xl py-6 px-3 flex flex-col items-center border border-(--theme-surface-hover)/40 relative shadow-inner transition-all duration-300'
-  >
+  <section class='w-full flex-1 bg-(--theme-page)/80 rounded-xl py-6 px-3 flex flex-col items-center border border-(--theme-surface-hover)/40 relative shadow-inner transition-all duration-300'>
     <!-- Top Header Bar with Absolutely Positioned Mic Button -->
     <div class='mb-2 relative w-full flex justify-center items-center'>
       <!-- Microphone Toggle (Live Mode Only) -->
@@ -100,13 +98,12 @@ const { instrument = 'guitar' } = Astro.props;
           <div
             id='strings-mic-level'
             class='h-full w-0 rounded-full bg-(--theme-success) transition-[width] duration-75'
-          >
-          </div>
+          ></div>
         </div>
 
-        <span id='strings-mic-level-label' class='w-14 text-right text-[9px] text-(--theme-subtle)'
-          >No input</span
-        >
+        <span id='strings-mic-level-label' class='w-14 text-right text-[9px] text-(--theme-subtle)'>
+          No input
+        </span>
       </div>
 
       <div id='strings-pitch-display' class='text-[11px] text-(--theme-subtle) text-center'></div>
@@ -137,9 +134,7 @@ const { instrument = 'guitar' } = Astro.props;
   id='strings-modal'
   class='fixed inset-0 bg-(--theme-black)/70 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4'
 >
-  <div
-    class='bg-(--theme-surface) border border-(--theme-surface-hover)/60 w-full max-w-lg rounded-xl p-6 shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto'
-  >
+  <div class='bg-(--theme-surface) border border-(--theme-surface-hover)/60 w-full max-w-lg rounded-xl p-6 shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto'>
     <div class='flex justify-between items-center mb-4'>
       <h3 class='text-lg font-bold text-(--theme-accent)'>Configure Notes & Strings</h3>
       <button
@@ -153,14 +148,10 @@ const { instrument = 'guitar' } = Astro.props;
 
     <!-- Practice Game Mode Switcher inside Settings -->
     <div class='mb-5'>
-      <label
-        class='mb-2 block text-[10px] font-semibold leading-4 tracking-wide text-(--theme-muted) uppercase sm:text-xs'
-      >
+      <label class='mb-2 block text-[10px] font-semibold leading-4 tracking-wide text-(--theme-muted) uppercase sm:text-xs'>
         Practice Mode
       </label>
-      <div
-        class='grid grid-cols-2 gap-2 bg-(--theme-page)/80 p-1 rounded-lg border border-(--theme-surface-hover)/60'
-      >
+      <div class='grid grid-cols-2 gap-2 bg-(--theme-page)/80 p-1 rounded-lg border border-(--theme-surface-hover)/60'>
         <button
           id='mode-btn-live'
           type='button'
@@ -306,41 +297,49 @@ const { instrument = 'guitar' } = Astro.props;
     </div>
 
     <div class='flex justify-between items-center mb-2'>
-      <span class='text-xs font-semibold text-(--theme-muted) uppercase tracking-wide'
-        >Configure Strings</span
-      >
+      <span class='text-xs font-semibold text-(--theme-muted) uppercase tracking-wide'>
+        Configure Strings
+      </span>
       <div class='space-x-2 text-xs'>
         <button
           onclick='toggleAllStrings(true)'
           aria-label='Enable All Strings'
-          class='text-(--theme-accent) hover:underline cursor-pointer'>All</button
+          class='text-(--theme-accent) hover:underline cursor-pointer'
         >
+          All
+        </button>
         <span class='text-(--theme-subtle)'>/</span>
         <button
           onclick='toggleAllStrings(false)'
           aria-label='Disable All Strings'
-          class='text-(--theme-accent) hover:underline cursor-pointer'>None</button
+          class='text-(--theme-accent) hover:underline cursor-pointer'
         >
+          None
+        </button>
       </div>
     </div>
     <div id='string-checkboxes' class='grid grid-cols-3 gap-2 mb-4'></div>
 
     <div class='flex justify-between items-center mb-2'>
-      <span class='text-xs font-semibold text-(--theme-muted) uppercase tracking-wide'
-        >Configure Notes</span
-      >
+      <span class='text-xs font-semibold text-(--theme-muted) uppercase tracking-wide'>
+        Configure Notes
+      </span>
       <div class='space-x-2 text-xs'>
         <button
           onclick='toggleAllStringNotes(true)'
           aria-label='Enable All Notes'
-          class='text-(--theme-accent) hover:underline cursor-pointer'>All</button
+          class='text-(--theme-accent) hover:underline cursor-pointer'
         >
+          All
+        </button>
         <span class='text-(--theme-subtle)'>/</span>
         <button
           onclick='toggleAllStringNotes(false)'
           aria-label='Disable All Notes'
-          class='text-(--theme-accent) hover:underline cursor-pointer'>None</button
+          class='text-(--theme-accent) hover:underline cursor-pointer'
         >
+          None
+        </button>
       </div>
     </div>
     <div id='string-notes-checkboxes' class='grid grid-cols-3 gap-2 mb-2'></div>
@@ -348,6 +347,8 @@ const { instrument = 'guitar' } = Astro.props;
 </div>
 
 <script>
+  import { recordSpotMiss, type PracticeInstrument } from './practice-mistakes';
+
   declare global {
     interface Window {
       updateStringsCount: (val: string) => void;
@@ -401,9 +402,8 @@ const { instrument = 'guitar' } = Astro.props;
   ];
 
   const isUkulele = document.getElementById('game-strings')?.dataset.instrument === 'ukulele';
-  const defaultStrings: StringConfig[] = (isUkulele
-    ? ['G', 'C', 'E', 'A']
-    : ['E', 'A', 'D', 'G', 'B', 'e']
+  const defaultStrings: StringConfig[] = (
+    isUkulele ? ['G', 'C', 'E', 'A'] : ['E', 'A', 'D', 'G', 'B', 'e']
   ).map(name => ({ label: name, name, checked: true }));
 
   function instrumentStateKey(key: string): string {
@@ -1061,7 +1061,10 @@ const { instrument = 'guitar' } = Astro.props;
     } catch (error) {
       console.error('Failed to start microphone', error);
       stopStringsMicrophone();
-      updateStringsMicStatus('Microphone permission was denied or unavailable', 'text-(--theme-error)');
+      updateStringsMicStatus(
+        'Microphone permission was denied or unavailable',
+        'text-(--theme-error)',
+      );
       return false;
     }
   }
@@ -1129,7 +1132,10 @@ const { instrument = 'guitar' } = Astro.props;
     const completedCard = document.querySelectorAll('#strings-display > button')[completedIndex];
     if (completedCard) {
       completedCard.classList.remove('border-(--theme-accent)', 'bg-(--theme-surface)/20');
-      completedCard.classList.add('border-(--theme-success-strong)', 'bg-(--theme-success-surface)/30');
+      completedCard.classList.add(
+        'border-(--theme-success-strong)',
+        'bg-(--theme-success-surface)/30',
+      );
     }
 
     setTimeout(() => {
@@ -1206,16 +1212,27 @@ const { instrument = 'guitar' } = Astro.props;
       badge.style.setProperty('background-color', 'var(--theme-success-strong)', 'important');
       badge.style.setProperty('border-color', 'var(--theme-success)', 'important');
       badge.style.setProperty('color', 'var(--theme-text)', 'important');
-      badge.style.setProperty('box-shadow', '0 0 12px color-mix(in srgb, var(--theme-success) 60%, transparent)', 'important');
+      badge.style.setProperty(
+        'box-shadow',
+        '0 0 12px color-mix(in srgb, var(--theme-success) 60%, transparent)',
+        'important',
+      );
       badge.style.setProperty('transform', 'scale(1.15)', 'important');
       badge.style.setProperty('opacity', '1', 'important');
 
       advanceStringPractice(tappedFret);
     } else {
+      const instrument = (document.getElementById('game-strings')?.dataset.instrument ??
+        'guitar') as PracticeInstrument;
+      recordSpotMiss(instrument, tappedNote, tappedString, tappedFret);
       badge.style.setProperty('background-color', 'var(--theme-error-strong)', 'important');
       badge.style.setProperty('border-color', 'var(--theme-error)', 'important');
       badge.style.setProperty('color', 'var(--theme-text)', 'important');
-      badge.style.setProperty('box-shadow', '0 0 12px color-mix(in srgb, var(--theme-error) 60%, transparent)', 'important');
+      badge.style.setProperty(
+        'box-shadow',
+        '0 0 12px color-mix(in srgb, var(--theme-error) 60%, transparent)',
+        'important',
+      );
       badge.style.setProperty('transform', 'scale(0.95)', 'important');
       badge.style.setProperty('opacity', '1', 'important');
     }

@@ -1,0 +1,148 @@
+---
+import { Icon } from 'astro-icon/components';
+import Fretboard from '#components/common/Fretboard.astro';
+import type { PracticeInstrument } from './practice-mistakes';
+
+interface Props {
+  instrument?: PracticeInstrument;
+}
+
+const { instrument = 'guitar' } = Astro.props;
+---
+
+<div
+  id='game-heatmap'
+  data-instrument={instrument}
+  class='w-full flex-1 flex-col items-center'
+  style='display: none'
+>
+  <section class='w-full flex-1 rounded-xl border border-(--theme-surface-hover)/40 bg-(--theme-page)/80 px-3 py-6 shadow-inner sm:px-4'>
+    <div class='mb-3 flex items-center justify-between gap-3'>
+      <div>
+        <h2 class='text-sm font-bold text-(--theme-text)'>Your blind spots</h2>
+        <p class='text-xs text-(--theme-muted)'>Darker spots have been missed more often.</p>
+      </div>
+      <button
+        id='heatmap-clear-btn'
+        type='button'
+        class='inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-(--theme-surface-hover)/60 px-2 py-1.5 text-xs font-semibold text-(--theme-muted) transition-colors hover:text-(--theme-text)'
+      >
+        <Icon name='material-symbols:delete-outline' class='h-4 w-4' />
+        Clear
+      </button>
+    </div>
+
+    <div class='mb-2 flex items-center justify-center gap-2 text-[10px] text-(--theme-subtle)' aria-label='Heat map intensity legend'>
+      <span>Fewer misses</span>
+      <span class='h-3 w-20 rounded-sm bg-gradient-to-r from-(--theme-page) to-(--theme-error-strong)' aria-hidden='true'></span>
+      <span>More</span>
+    </div>
+
+    <Fretboard
+      id='practice-heatmap-fretboard'
+      instrument={instrument}
+      showControls={false}
+      compact={true}
+      persist={false}
+      interactive={false}
+      maxFret={24}
+    />
+
+    <div class='mt-4 border-t border-(--theme-surface-hover)/40 pt-3'>
+      <h3 class='mb-2 text-xs font-bold uppercase tracking-wide text-(--theme-muted)'>
+        Most-missed chords
+      </h3>
+      <p id='heatmap-empty' class='text-xs text-(--theme-subtle)'>
+        Play a practice game to start building your heat map.
+      </p>
+      <ol id='heatmap-chords' class='grid grid-cols-2 gap-2 text-xs sm:grid-cols-3'></ol>
+    </div>
+  </section>
+</div>
+
+<script>
+  import {
+    clearPracticeMistakes,
+    getPracticeMistakes,
+    type PracticeInstrument,
+  } from './practice-mistakes';
+
+  const panel = document.getElementById('game-heatmap');
+  const fretboard = document.getElementById('practice-heatmap-fretboard');
+  const instrument = (panel?.dataset.instrument ?? 'guitar') as PracticeInstrument;
+  const stringNames =
+    instrument === 'ukulele' ? ['G', 'C', 'E', 'A'] : ['E', 'A', 'D', 'G', 'B', 'e'];
+  const chordList = document.getElementById('heatmap-chords');
+  const emptyMessage = document.getElementById('heatmap-empty');
+
+  function renderHeatMap(): void {
+    if (!fretboard || !chordList || !emptyMessage) return;
+
+    const mistakes = getPracticeMistakes(instrument);
+    const spots = Object.values(mistakes.spots);
+    const maxMisses = Math.max(0, ...spots.map(spot => spot.misses));
+
+    fretboard.querySelectorAll<HTMLButtonElement>('.note-badge').forEach(badge => {
+      const stringIndex = Number(badge.dataset.string);
+      const fret = Number(badge.dataset.fret);
+      const spot = mistakes.spots[`${stringIndex}:${fret}`];
+
+      badge.removeAttribute('title');
+      badge.style.removeProperty('background-color');
+      badge.style.removeProperty('border-color');
+      badge.style.removeProperty('color');
+      badge.style.removeProperty('box-shadow');
+
+      if (!spot || maxMisses === 0) return;
+
+      const intensity = 20 + Math.round((spot.misses / maxMisses) * 70);
+      const stringName = stringNames[stringIndex] ?? `String ${stringIndex + 1}`;
+      badge.title = `${spot.note} · ${stringName} string, fret ${fret} · ${spot.misses} ${
+        spot.misses === 1 ? 'miss' : 'misses'
+      }`;
+      badge.style.setProperty(
+        'background-color',
+        `color-mix(in srgb, var(--theme-error-strong) ${intensity}%, var(--theme-page))`,
+        'important',
+      );
+      badge.style.setProperty('border-color', 'var(--theme-error)', 'important');
+      badge.style.setProperty('color', 'var(--theme-text)', 'important');
+      badge.style.setProperty(
+        'box-shadow',
+        `0 0 10px color-mix(in srgb, var(--theme-error) ${intensity}%, transparent)`,
+        'important',
+      );
+    });
+
+    const chords = Object.entries(mistakes.chords).sort(
+      ([, first], [, second]) => second.misses - first.misses,
+    );
+    chordList.replaceChildren(
+      ...chords.map(([name, result]) => {
+        const item = document.createElement('li');
+        item.className =
+          'flex items-center justify-between rounded-md border border-(--theme-surface-hover)/50 bg-(--theme-surface)/60 px-2 py-1.5 text-(--theme-text)';
+        const nameElement = document.createElement('span');
+        nameElement.textContent = name;
+        const countElement = document.createElement('span');
+        countElement.className = 'font-semibold text-(--theme-error)';
+        countElement.textContent = `${result.misses}×`;
+        item.append(nameElement, countElement);
+        return item;
+      }),
+    );
+    emptyMessage.classList.toggle('hidden', spots.length > 0 || chords.length > 0);
+  }
+
+  document.getElementById('heatmap-clear-btn')?.addEventListener('click', () => {
+    if (!window.confirm('Clear all saved practice misses for this instrument?')) return;
+    clearPracticeMistakes(instrument);
+  });
+
+  window.addEventListener('practice:mistakes-updated', event => {
+    const detail = (event as CustomEvent<{ instrument: PracticeInstrument }>).detail;
+    if (detail?.instrument === instrument) renderHeatMap();
+  });
+
+  renderHeatMap();
+</script>

@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file PracticeGameTabs.astro
  * @author Alexandru Delegeanu
- * @version 1.4
+ * @version 1.5
  * @description Navigation tabs for Practice minigames.
  */
 ---
@@ -44,6 +44,14 @@
   >
     Chords
   </button>
+  <button
+    id='tab-heatmap'
+    aria-label='Switch to Weak Spots heat map'
+    class='min-w-0 flex-1 px-1 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors text-(--theme-muted) hover:text-(--theme-text) cursor-pointer'
+    onclick='switchTab("heatmap")'
+  >
+    Weak Spots
+  </button>
 </div>
 
 <script>
@@ -53,7 +61,10 @@
       closeModal: (id: string) => void;
       openActiveSettingsModal: () => void;
       stopProgressionDrill: () => void;
-      switchTab: (tab: 'notes' | 'strings' | 'coordinates' | 'progression', save?: boolean) => void;
+      switchTab: (
+        tab: 'notes' | 'strings' | 'coordinates' | 'progression' | 'heatmap',
+        save?: boolean,
+      ) => void;
     }
   }
 
@@ -113,27 +124,31 @@
   };
 
   window.switchTab = function (
-    tab: 'notes' | 'strings' | 'coordinates' | 'progression',
+    tab: 'notes' | 'strings' | 'coordinates' | 'progression' | 'heatmap',
     save: boolean = true,
   ): void {
     const tabNotes = document.getElementById('tab-notes');
     const tabStrings = document.getElementById('tab-strings');
     const tabCoordinates = document.getElementById('tab-coordinates');
     const tabProgression = document.getElementById('tab-progression');
+    const tabHeatMap = document.getElementById('tab-heatmap');
     const gameNotes = document.getElementById('game-notes');
     const gameStrings = document.getElementById('game-strings');
     const gameCoordinates = document.getElementById('game-coordinates');
     const gameProgression = document.getElementById('game-progression');
+    const gameHeatMap = document.getElementById('game-heatmap');
 
     if (
       !tabNotes ||
       !tabStrings ||
       !tabCoordinates ||
       !tabProgression ||
+      !tabHeatMap ||
       !gameNotes ||
       !gameStrings ||
       !gameCoordinates ||
-      !gameProgression
+      !gameProgression ||
+      !gameHeatMap
     ) {
       return;
     }
@@ -143,6 +158,7 @@
       { id: 'strings', button: tabStrings, panel: gameStrings },
       { id: 'coordinates', button: tabCoordinates, panel: gameCoordinates },
       { id: 'progression', button: tabProgression, panel: gameProgression },
+      { id: 'heatmap', button: tabHeatMap, panel: gameHeatMap },
     ] as const;
 
     if (tab !== 'progression' && gameProgression.style.display !== 'none') {

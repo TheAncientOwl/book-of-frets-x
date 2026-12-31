@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file guitar/practice.astro
  * @author Alexandru Delegeanu
- * @version 1.19
+ * @version 1.20
  * @description Practice helpers with compact action buttons and scaled display text
  */
 
@@ -21,6 +21,7 @@ import NotePracticeGame from '#components/practice/NotePracticeGame.astro';
 import NoteStringPracticeGame from '#components/practice/NoteStringPracticeGame.astro';
 import FretCoordinatePracticeGame from '#components/practice/FretCoordinatePracticeGame.astro';
 import TimedProgressionDrill from '#components/practice/TimedProgressionDrill.astro';
+import PracticeHeatMap from '#components/practice/PracticeHeatMap.astro';
 import GeneralLayout from '#layouts/GeneralLayout.astro';
 ---
 
@@ -47,6 +48,7 @@ import GeneralLayout from '#layouts/GeneralLayout.astro';
       <NoteStringPracticeGame />
       <FretCoordinatePracticeGame />
       <TimedProgressionDrill />
+      <PracticeHeatMap />
     </div>
   </div>
 </GeneralLayout>

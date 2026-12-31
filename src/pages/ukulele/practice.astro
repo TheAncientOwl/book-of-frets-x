@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file ukulele/practice.astro
  * @author Alexandru Delegeanu
- * @version 1.2
+ * @version 1.3
  * @description Ukulele practice games for standard G-C-E-A tuning.
  */
 
@@ -22,6 +22,7 @@ import NotePracticeGame from '#components/practice/NotePracticeGame.astro';
 import NoteStringPracticeGame from '#components/practice/NoteStringPracticeGame.astro';
 import FretCoordinatePracticeGame from '#components/practice/FretCoordinatePracticeGame.astro';
 import TimedProgressionDrill from '#components/practice/TimedProgressionDrill.astro';
+import PracticeHeatMap from '#components/practice/PracticeHeatMap.astro';
 import GeneralLayout from '#layouts/GeneralLayout.astro';
 ---
 
@@ -45,6 +46,7 @@ import GeneralLayout from '#layouts/GeneralLayout.astro';
       <NoteStringPracticeGame instrument='ukulele' />
       <FretCoordinatePracticeGame instrument='ukulele' />
       <TimedProgressionDrill instrument='ukulele' />
+      <PracticeHeatMap instrument='ukulele' />
     </div>
   </div>
 </GeneralLayout>
