@@ -1,0 +1,466 @@
+---
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2026                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ *
+ * @file TimedProgressionDrill.astro
+ * @author Alexandru Delegeanu
+ * @version 1.0
+ * @description Chord progression practice with a gradually accelerating metronome.
+ */
+
+import { Icon } from 'astro-icon/components';
+import ChordPopover from '#components/common/ChordPopover.astro';
+import guitarChordData from '#public/chords/index.json';
+import ukuleleChordData from '#public/chords/ukulele/index.json';
+import type { TChord, TChordsIndex } from '#types/chord';
+
+interface Props {
+  instrument?: 'guitar' | 'ukulele';
+}
+
+const { instrument = 'guitar' } = Astro.props;
+const chordIndex: TChordsIndex =
+  instrument === 'ukulele' ? ukuleleChordData.index : guitarChordData.index;
+const chordRoots = [
+  'C',
+  'C#',
+  'Db',
+  'D',
+  'D#',
+  'Eb',
+  'E',
+  'F',
+  'F#',
+  'Gb',
+  'G',
+  'G#',
+  'Ab',
+  'A',
+  'A#',
+  'Bb',
+  'B',
+];
+const chordNames = new Set(chordRoots.flatMap(root => [root, `${root}m`, `${root}7`]));
+const chordDiagrams = [
+  ...new Map(
+    Object.values(chordIndex)
+      .filter(chord => chordNames.has(chord.name.replaceAll(' ', '')))
+      .map(chord => [chord.name.replaceAll(' ', ''), chord] as [string, TChord]),
+  ),
+];
+---
+
+<div
+  id='game-progression'
+  data-instrument={instrument}
+  class='w-full flex-1 flex-col items-center'
+  style='display: none'
+>
+  <section class='w-full flex-1 bg-(--theme-page)/80 rounded-xl py-6 px-4 flex flex-col items-center border border-(--theme-surface-hover)/40 shadow-inner'>
+    <div
+      id='progression-status'
+      role='status'
+      aria-live='polite'
+      class='mb-2 text-xs sm:text-sm uppercase tracking-widest text-(--theme-highlight) font-semibold text-center'
+    >
+      Ready when you are
+    </div>
+    <p class='mb-4 text-xs text-(--theme-muted) text-center'>
+      Follow the chord prompt and switch every 4 beats. The tempo increases after each progression.
+    </p>
+
+    <div
+      id='progression-chord'
+      aria-live='polite'
+      class='min-h-16 text-5xl sm:text-6xl font-black text-(--theme-accent) flex items-center justify-center'
+    >
+      —
+    </div>
+    <div id='progression-degree' class='mb-4 text-sm text-(--theme-muted)'>
+      Choose a key and progression
+    </div>
+
+    <div class='mb-4 flex items-center gap-2' aria-label='Metronome beat'>
+      <span class='text-xs uppercase tracking-widest text-(--theme-subtle)'>Beat</span>
+      {Array.from({ length: 4 }, (_, index) => (
+        <span
+          data-beat-indicator={index + 1}
+          class='h-3 w-3 rounded-full border border-(--theme-muted)/60 bg-(--theme-page)'
+          aria-label={`Beat ${index + 1}`}
+        />
+      ))}
+    </div>
+
+    <div
+      id='progression-track'
+      class='mb-4 flex flex-wrap justify-center gap-2'
+      aria-label='Progression chords'
+    ></div>
+    <p class='mb-4 text-xs text-(--theme-subtle)'>Tap a chord to view its diagram.</p>
+
+    <div class='mb-4 flex items-center justify-center gap-3'>
+      <div class='text-center'>
+        <div class='text-[10px] uppercase tracking-widest text-(--theme-subtle)'>Tempo</div>
+        <div id='progression-bpm' class='text-2xl font-bold text-(--theme-text)'>
+          60 BPM
+        </div>
+      </div>
+      <div class='h-8 border-l border-(--theme-surface-hover)/60'></div>
+      <div class='text-center'>
+        <div class='text-[10px] uppercase tracking-widest text-(--theme-subtle)'>Round</div>
+        <div id='progression-round' class='text-2xl font-bold text-(--theme-text)'>
+          1
+        </div>
+      </div>
+    </div>
+
+    <div class='flex justify-center gap-2'>
+      <button
+        id='progression-start-btn'
+        type='button'
+        onclick='startProgressionDrill()'
+        class='inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-(--theme-accent) px-5 py-2 text-xs font-bold uppercase tracking-wider text-(--theme-page) shadow transition-colors hover:bg-(--theme-accent-text)'
+      >
+        <Icon name='material-symbols:play-arrow' class='h-4 w-4' />
+        Start drill
+      </button>
+      <button
+        id='progression-stop-btn'
+        type='button'
+        onclick='stopProgressionDrill()'
+        disabled
+        class='inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-(--theme-surface-hover)/60 bg-(--theme-surface-hover)/50 px-5 py-2 text-xs font-semibold text-(--theme-text) transition-colors hover:bg-(--theme-surface-hover)/70 disabled:cursor-not-allowed disabled:opacity-40'
+      >
+        <Icon name='material-symbols:stop' class='h-4 w-4' />
+        Stop
+      </button>
+    </div>
+  </section>
+</div>
+
+{chordDiagrams.map(([name, chord], index) => (
+  <div data-progression-chord-diagram={name}>
+    <ChordPopover
+      id={`progression-chord-diagram-${instrument}-${index}`}
+      chordConfig={chord}
+      type={instrument}
+    />
+  </div>
+))}
+
+<div
+  id='progression-modal'
+  class='fixed inset-0 bg-(--theme-black)/70 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4'
+>
+  <div class='bg-(--theme-surface) border border-(--theme-surface-hover)/60 w-full max-w-lg rounded-xl p-6 shadow-2xl flex flex-col'>
+    <div class='mb-4 flex items-center justify-between'>
+      <h3 class='text-lg font-bold text-(--theme-accent)'>Timed Drill Settings</h3>
+      <button
+        type='button'
+        onclick='closeModal("progression-modal")'
+        aria-label='Close Timed Drill settings'
+        class='flex h-9 w-9 items-center justify-center rounded-md text-(--theme-muted) transition-colors hover:bg-(--theme-text)/10 hover:text-(--theme-text)'
+      >
+        <Icon name='material-symbols:close' class='h-5 w-5' />
+      </button>
+    </div>
+
+    <div class='grid grid-cols-2 gap-3'>
+      <label class='text-xs font-semibold text-(--theme-muted)'>
+        Key
+        <select
+          id='progression-key'
+          class='mt-1 w-full rounded-md border border-(--theme-surface-hover)/60 bg-(--theme-page) p-2 text-sm text-(--theme-text)'
+        >
+          {['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'].map(key => (
+            <option value={key}>{key}</option>
+          ))}
+        </select>
+      </label>
+      <label class='text-xs font-semibold text-(--theme-muted)'>
+        Progression
+        <select
+          id='progression-pattern'
+          class='mt-1 w-full rounded-md border border-(--theme-surface-hover)/60 bg-(--theme-page) p-2 text-sm text-(--theme-text)'
+        >
+          <option value='pop'>I – V – vi – IV</option>
+          <option value='sensitive'>I – vi – IV – V</option>
+          <option value='blues'>12-bar blues</option>
+        </select>
+      </label>
+      <label class='text-xs font-semibold text-(--theme-muted)'>
+        Starting BPM
+        <input
+          id='progression-start-bpm'
+          type='number'
+          min='40'
+          max='180'
+          step='1'
+          value='60'
+          class='number-stepper-input mt-1 w-full rounded-md border border-(--theme-surface-hover)/60 bg-(--theme-page) p-2 text-sm text-(--theme-text)'
+        />
+      </label>
+      <label class='text-xs font-semibold text-(--theme-muted)'>
+        BPM increase per round
+        <input
+          id='progression-bpm-step'
+          type='number'
+          min='1'
+          max='20'
+          step='1'
+          value='5'
+          class='number-stepper-input mt-1 w-full rounded-md border border-(--theme-surface-hover)/60 bg-(--theme-page) p-2 text-sm text-(--theme-text)'
+        />
+      </label>
+    </div>
+    <p class='mt-3 text-xs text-(--theme-subtle)'>
+      Tempo increases after each full progression, up to 200 BPM.
+    </p>
+  </div>
+</div>
+
+<script>
+  declare global {
+    interface Window {
+      startProgressionDrill: () => Promise<void>;
+      stopProgressionDrill: () => void;
+    }
+  }
+
+  const progressions = {
+    pop: [
+      { degree: 0, roman: 'I' },
+      { degree: 4, roman: 'V' },
+      { degree: 5, roman: 'vi' },
+      { degree: 3, roman: 'IV' },
+    ],
+    sensitive: [
+      { degree: 0, roman: 'I' },
+      { degree: 5, roman: 'vi' },
+      { degree: 3, roman: 'IV' },
+      { degree: 4, roman: 'V' },
+    ],
+    blues: [
+      { degree: 0, roman: 'I' },
+      { degree: 0, roman: 'I' },
+      { degree: 0, roman: 'I' },
+      { degree: 0, roman: 'I' },
+      { degree: 3, roman: 'IV' },
+      { degree: 3, roman: 'IV' },
+      { degree: 0, roman: 'I' },
+      { degree: 0, roman: 'I' },
+      { degree: 4, roman: 'V' },
+      { degree: 3, roman: 'IV' },
+      { degree: 0, roman: 'I' },
+      { degree: 0, roman: 'I' },
+    ],
+  } as const;
+
+  const sharpNotes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const flatNotes = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  const majorScale = [0, 2, 4, 5, 7, 9, 11];
+  const minorDegrees = new Set([1, 2, 5]);
+
+  const keySelect = document.getElementById('progression-key') as HTMLSelectElement;
+  const patternSelect = document.getElementById('progression-pattern') as HTMLSelectElement;
+  const startBpmInput = document.getElementById('progression-start-bpm') as HTMLInputElement;
+  const bpmStepInput = document.getElementById('progression-bpm-step') as HTMLInputElement;
+  const sharpKeys = new Set(['C', 'D', 'E', 'F#', 'G', 'A', 'B']);
+  const instrument = document.getElementById('game-progression')?.dataset.instrument ?? 'guitar';
+
+  let audioContext: AudioContext | null = null;
+  let timerHandle: number | null = null;
+  let beatIndex = 0;
+  let bpm = 60;
+  let round = 1;
+
+  function getChordNames(): string[] {
+    const keyPitch = [...sharpNotes, ...flatNotes].findIndex(note => note === keySelect.value);
+    const noteNames = sharpKeys.has(keySelect.value) ? sharpNotes : flatNotes;
+    const progression = progressions[patternSelect.value as keyof typeof progressions];
+
+    return progression.map(({ degree }) => {
+      const pitch = (keyPitch + majorScale[degree]) % 12;
+      const quality = minorDegrees.has(degree) ? 'm' : '';
+      const seventh = patternSelect.value === 'blues' ? '7' : '';
+      return `${noteNames[pitch]}${quality}${seventh}`;
+    });
+  }
+
+  function updateTrack(activeIndex: number = -1): void {
+    const track = document.getElementById('progression-track');
+    if (!track) return;
+
+    track.replaceChildren(
+      ...getChordNames().map((chord, index) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.setAttribute('aria-label', `Show ${chord} chord diagram`);
+        item.dataset.chordName = chord;
+        item.title = `Show ${chord} chord diagram`;
+        item.className =
+          index === activeIndex
+            ? 'cursor-pointer rounded-md bg-(--theme-accent) px-2.5 py-1 text-sm font-bold text-(--theme-page) focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--theme-text)'
+            : 'cursor-pointer rounded-md border border-(--theme-surface-hover)/50 bg-(--theme-surface)/70 px-2.5 py-1 text-sm font-semibold text-(--theme-muted) hover:text-(--theme-text) focus-visible:outline focus-visible:outline-2 focus-visible:outline-(--theme-accent)';
+        item.textContent = chord;
+        const diagram = document.querySelector<HTMLElement>(
+          `[data-progression-chord-diagram="${chord}"] [popover]`,
+        );
+        if (diagram?.id) item.setAttribute('popovertarget', diagram.id);
+        return item;
+      }),
+    );
+  }
+
+  document.getElementById('progression-track')?.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>('[data-chord-name]');
+    if (!button || button.hasAttribute('popovertarget')) return;
+
+    const status = document.getElementById('progression-status');
+    if (status) {
+      status.textContent = `A ${button.dataset.chordName} diagram is not available in the ${instrument} chord library yet.`;
+    }
+  });
+
+  function updatePrompt(): void {
+    const progression = progressions[patternSelect.value as keyof typeof progressions];
+    const chordIndex = Math.floor(beatIndex / 4) % progression.length;
+    const beat = (beatIndex % 4) + 1;
+    const chord = getChordNames()[chordIndex];
+    const chordElement = document.getElementById('progression-chord');
+    const degreeElement = document.getElementById('progression-degree');
+    const status = document.getElementById('progression-status');
+    const bpmElement = document.getElementById('progression-bpm');
+    const roundElement = document.getElementById('progression-round');
+
+    if (chordElement) chordElement.textContent = chord;
+    if (degreeElement)
+      degreeElement.textContent = `${progression[chordIndex].roman} chord · switch on beat 1`;
+    if (status) status.textContent = `Play ${chord} · Beat ${beat} of 4`;
+    if (bpmElement) bpmElement.textContent = `${bpm} BPM`;
+    if (roundElement) roundElement.textContent = round.toString();
+
+    document.querySelectorAll<HTMLElement>('[data-beat-indicator]').forEach(indicator => {
+      const isActive = Number(indicator.dataset.beatIndicator) === beat;
+      indicator.className = isActive
+        ? 'h-3 w-3 rounded-full border border-(--theme-accent) bg-(--theme-accent)'
+        : 'h-3 w-3 rounded-full border border-(--theme-muted)/60 bg-(--theme-page)';
+    });
+    updateTrack(chordIndex);
+  }
+
+  function playClick(isDownbeat: boolean): void {
+    if (!audioContext) return;
+
+    const now = audioContext.currentTime;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.frequency.value = isDownbeat ? 1200 : 800;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(isDownbeat ? 0.15 : 0.09, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.08);
+  }
+
+  function tick(): void {
+    const progressionLength = progressions[patternSelect.value as keyof typeof progressions].length;
+    if (beatIndex > 0 && beatIndex % (progressionLength * 4) === 0) {
+      round += 1;
+      bpm = Math.min(200, bpm + Number(bpmStepInput.value));
+    }
+
+    updatePrompt();
+    playClick(beatIndex % 4 === 0);
+    beatIndex += 1;
+    timerHandle = window.setTimeout(tick, 60000 / bpm);
+  }
+
+  function setInputsDisabled(disabled: boolean): void {
+    [keySelect, patternSelect, startBpmInput, bpmStepInput].forEach(input => {
+      input.disabled = disabled;
+    });
+  }
+
+  [keySelect, patternSelect, startBpmInput, bpmStepInput].forEach(input => {
+    const storageKey = `v1-bfx-progression-${input.id}`;
+    const savedValue = localStorage.getItem(storageKey);
+    if (savedValue !== null) input.value = savedValue;
+    input.addEventListener('change', () => {
+      localStorage.setItem(storageKey, input.value);
+      updateTrack();
+    });
+  });
+  updateTrack();
+
+  window.startProgressionDrill = async function (): Promise<void> {
+    if (timerHandle !== null) return;
+
+    const startButton = document.getElementById(
+      'progression-start-btn',
+    ) as HTMLButtonElement | null;
+    const stopButton = document.getElementById('progression-stop-btn') as HTMLButtonElement | null;
+    const status = document.getElementById('progression-status');
+    const initialBpm = startBpmInput.valueAsNumber;
+    const bpmStep = bpmStepInput.valueAsNumber;
+
+    if (!Number.isInteger(initialBpm) || initialBpm < 40 || initialBpm > 180) {
+      if (status) status.textContent = 'Starting BPM must be between 40 and 180.';
+      return;
+    }
+    if (!Number.isInteger(bpmStep) || bpmStep < 1 || bpmStep > 20) {
+      if (status) status.textContent = 'BPM increase must be between 1 and 20.';
+      return;
+    }
+
+    if (startButton) startButton.disabled = true;
+
+    try {
+      audioContext ??= new AudioContext();
+      await audioContext.resume();
+    } catch (error) {
+      console.error('Unable to start the progression drill metronome.', error);
+      if (status)
+        status.textContent = 'Could not start the metronome. Check your browser audio settings.';
+      if (startButton) startButton.disabled = false;
+      return;
+    }
+
+    beatIndex = 0;
+    round = 1;
+    bpm = initialBpm;
+    setInputsDisabled(true);
+    if (stopButton) stopButton.disabled = false;
+    tick();
+  };
+
+  window.stopProgressionDrill = function (): void {
+    if (timerHandle !== null) {
+      window.clearTimeout(timerHandle);
+      timerHandle = null;
+    }
+    if (audioContext && audioContext.state !== 'closed') {
+      void audioContext.close().catch(error => {
+        console.error('Unable to close the progression drill audio context.', error);
+      });
+      audioContext = null;
+    }
+    setInputsDisabled(false);
+    const status = document.getElementById('progression-status');
+    if (status) status.textContent = 'Drill stopped';
+    const startButton = document.getElementById(
+      'progression-start-btn',
+    ) as HTMLButtonElement | null;
+    if (startButton) startButton.disabled = false;
+    const stopButton = document.getElementById('progression-stop-btn') as HTMLButtonElement | null;
+    if (stopButton) stopButton.disabled = true;
+  };
+
+  window.addEventListener('pagehide', window.stopProgressionDrill);
+</script>

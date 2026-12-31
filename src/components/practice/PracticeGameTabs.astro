@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file PracticeGameTabs.astro
  * @author Alexandru Delegeanu
- * @version 1.3
+ * @version 1.4
  * @description Navigation tabs for Practice minigames.
  */
 ---
@@ -36,6 +36,14 @@
   >
     Fret Quiz
   </button>
+  <button
+    id='tab-progression'
+    aria-label='Switch to Timed Progression Drill'
+    class='min-w-0 flex-1 px-1 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors text-(--theme-muted) hover:text-(--theme-text) cursor-pointer'
+    onclick='switchTab("progression")'
+  >
+    Chords
+  </button>
 </div>
 
 <script>
@@ -44,7 +52,8 @@
       openModal: (id: string) => void;
       closeModal: (id: string) => void;
       openActiveSettingsModal: () => void;
-      switchTab: (tab: 'notes' | 'strings' | 'coordinates', save?: boolean) => void;
+      stopProgressionDrill: () => void;
+      switchTab: (tab: 'notes' | 'strings' | 'coordinates' | 'progression', save?: boolean) => void;
     }
   }
 
@@ -71,7 +80,7 @@
     });
 
     const savedTab = localStorage.getItem('v1-bfx-active-tab') as
-      'notes' | 'strings' | 'coordinates' | null;
+      'notes' | 'strings' | 'coordinates' | 'progression' | null;
 
     if (savedTab) {
       window.switchTab(savedTab, false);
@@ -90,8 +99,11 @@
     const gameNotes = document.getElementById('game-notes');
     const gameStrings = document.getElementById('game-strings');
     const gameCoordinates = document.getElementById('game-coordinates');
+    const gameProgression = document.getElementById('game-progression');
 
-    if (gameCoordinates?.style.display !== 'none') {
+    if (gameProgression?.style.display !== 'none') {
+      window.openModal('progression-modal');
+    } else if (gameCoordinates?.style.display !== 'none') {
       window.openModal('coordinate-modal');
     } else if (gameStrings?.style.display !== 'none') {
       window.openModal('strings-modal');
@@ -101,23 +113,27 @@
   };
 
   window.switchTab = function (
-    tab: 'notes' | 'strings' | 'coordinates',
+    tab: 'notes' | 'strings' | 'coordinates' | 'progression',
     save: boolean = true,
   ): void {
     const tabNotes = document.getElementById('tab-notes');
     const tabStrings = document.getElementById('tab-strings');
     const tabCoordinates = document.getElementById('tab-coordinates');
+    const tabProgression = document.getElementById('tab-progression');
     const gameNotes = document.getElementById('game-notes');
     const gameStrings = document.getElementById('game-strings');
     const gameCoordinates = document.getElementById('game-coordinates');
+    const gameProgression = document.getElementById('game-progression');
 
     if (
       !tabNotes ||
       !tabStrings ||
       !tabCoordinates ||
+      !tabProgression ||
       !gameNotes ||
       !gameStrings ||
-      !gameCoordinates
+      !gameCoordinates ||
+      !gameProgression
     ) {
       return;
     }
@@ -126,7 +142,12 @@
       { id: 'notes', button: tabNotes, panel: gameNotes },
       { id: 'strings', button: tabStrings, panel: gameStrings },
       { id: 'coordinates', button: tabCoordinates, panel: gameCoordinates },
+      { id: 'progression', button: tabProgression, panel: gameProgression },
     ] as const;
+
+    if (tab !== 'progression' && gameProgression.style.display !== 'none') {
+      window.stopProgressionDrill();
+    }
 
     tabs.forEach(({ id, button, panel }) => {
       const isActive = id === tab;

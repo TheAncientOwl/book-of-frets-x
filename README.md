@@ -18,6 +18,7 @@ BookOfFrets is a web-based application designed to help guitar enthusiasts learn
 - **📂 Song List:** Easily navigate through a growing collection of songs.
 - **🎨 Themes:** Choose a theme from the app menu. Your selected palette is saved on this device.
 - **📺 Video Resources:** Learn how to play songs with helpful video tutorials.
+- **⏱️ Practice Drills:** Practice notes, fret positions, and chord progressions with tap-to-view chord diagrams and a metronome that gradually increases tempo.
 
 ## 🛠️ Main Feature
 
