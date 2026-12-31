@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file Fretboard.astro
  * @author Alexandru Delegeanu
- * @version 1.6
+ * @version 1.7
  * @description Fretboard component
  */
 
@@ -16,6 +16,7 @@ interface Props {
   id?: string;
   instrument?: 'guitar' | 'ukulele';
   showControls?: boolean;
+  showFretCountControl?: boolean;
   compact?: boolean;
   persist?: boolean;
   interactive?: boolean;
@@ -26,6 +27,7 @@ const {
   id = 'fretboard',
   instrument = 'guitar',
   showControls = true,
+  showFretCountControl = false,
   compact = false,
   persist = true,
   interactive = true,
@@ -61,7 +63,8 @@ const fretboardData = [
 ].filter(f => f.fret <= maxFret);
 
 const openStringMidi = instrument === 'ukulele' ? [67, 60, 64, 69] : [40, 45, 50, 55, 59, 64];
-const stringLabels = instrument === 'ukulele' ? ['G', 'C', 'E', 'A'] : ['E', 'A', 'D', 'G', 'B', 'e'];
+const stringLabels =
+  instrument === 'ukulele' ? ['G', 'C', 'E', 'A'] : ['E', 'A', 'D', 'G', 'B', 'e'];
 const notesList = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const fretboardRows = fretboardData.map(fretInfo => ({
   ...fretInfo,
@@ -84,9 +87,9 @@ const sharpToFlatMap: Record<string, string> = {
   data-interactive={interactive}
   class='w-full flex flex-col items-center'
 >
-  {
-    showControls && (
-      <div class='flex gap-2 text-xs font-medium text-(--theme-subtle) whitespace-nowrap overflow-x-auto max-w-full pb-1'>
+  {showControls && (
+    <div class='flex w-full max-w-full flex-col gap-2 pb-1 text-xs font-medium text-(--theme-subtle)'>
+      <div class='flex flex-wrap justify-center gap-x-2 gap-y-2'>
         <label
           for={`${id}-sound-mode`}
           class='flex items-center gap-2 shrink-0 cursor-pointer hover:text-(--theme-muted) transition-all'
@@ -108,8 +111,27 @@ const sharpToFlatMap: Record<string, string> = {
           <span>Use Flats (b)</span>
         </label>
       </div>
-    )
-  }
+      {showFretCountControl && (
+        <label
+          for={`${id}-visible-frets`}
+          class='flex items-center justify-center gap-2 cursor-pointer hover:text-(--theme-muted) transition-colors'
+        >
+          <span>Frets</span>
+          <input
+            id={`${id}-visible-frets`}
+            data-visible-frets
+            type='range'
+            min='1'
+            max={maxFret}
+            value={maxFret}
+            class='w-64 accent-(--theme-accent)'
+            aria-label='Number of frets to display'
+          />
+          <output data-visible-frets-value>{maxFret}</output>
+        </label>
+      )}
+    </div>
+  )}
 
   <div
     class={`fretboard-container relative w-full px-8 ${compact ? 'max-w-sm py-1' : 'max-w-md rounded-lg py-3 sm:py-4'}`}
@@ -117,92 +139,93 @@ const sharpToFlatMap: Record<string, string> = {
   >
     <div class='fretboard-neck relative flex w-full flex-col items-center py-3'>
       <div class='relative flex items-center justify-between w-full mb-2'>
-        {
-          stringLabels.map((stringLabel, stringIndex) => (
-            <div class='flex-1 flex justify-center'>
-              <button
-                type='button'
-                aria-label={`Select string ${stringLabel}`}
-                data-select-string={stringIndex}
-                disabled={!interactive}
-                class='string-selector text-xs font-bold text-(--theme-subtle) hover:text-(--theme-accent-text) transition-all cursor-pointer p-1 rounded-md'
-              >
-                {stringLabel}
-              </button>
-            </div>
-          ))
-        }
+        {stringLabels.map((stringLabel, stringIndex) => (
+          <div class='flex-1 flex justify-center'>
+            <button
+              type='button'
+              aria-label={`Select string ${stringLabel}`}
+              data-select-string={stringIndex}
+              disabled={!interactive}
+              class='string-selector text-xs font-bold text-(--theme-subtle) hover:text-(--theme-accent-text) transition-all cursor-pointer p-1 rounded-md'
+            >
+              {stringLabel}
+            </button>
+          </div>
+        ))}
       </div>
 
       <div class='fretboard-nut' aria-hidden='true'>
-        {stringLabels.map(() => <span />)}
+        {stringLabels.map(() => (
+          <span />
+        ))}
       </div>
 
-      {
-        fretboardRows.map(fretInfo => {
-          const isNut = fretInfo.fret === 0;
-          const isNutOrOctave = fretInfo.fret === 0 || fretInfo.fret === 12;
-          const fretHeight = compact
-            ? 34 - (10 * fretInfo.fret) / 24
-            : 46 - (14 * fretInfo.fret) / 24;
+      {fretboardRows.map(fretInfo => {
+        const isNut = fretInfo.fret === 0;
+        const isNutOrOctave = fretInfo.fret === 0 || fretInfo.fret === 12;
+        const fretHeight = compact
+          ? 34 - (10 * fretInfo.fret) / 24
+          : 46 - (14 * fretInfo.fret) / 24;
 
-          return (
-            <div
-              data-fret={fretInfo.fret}
-              style={`--fret-height: ${fretHeight}px;`}
-              class={`fret-space relative flex items-center justify-between transition-colors ${isNutOrOctave ? 'fret-octave' : 'hover:bg-(--theme-text)/3'}`}
+        return (
+          <div
+            data-fret={fretInfo.fret}
+            style={`--fret-height: ${fretHeight}px;`}
+            class={`fret-space relative flex items-center justify-between transition-colors ${isNutOrOctave ? 'fret-octave' : 'hover:bg-(--theme-text)/3'}`}
+          >
+            <button
+              type='button'
+              data-select-fret={fretInfo.fret}
+              aria-label={`Select ${fretInfo.fret}`}
+              class='fret-selector absolute -left-8 top-1/2 -translate-y-1/2 text-xs font-mono font-semibold text-(--theme-subtle) w-5 text-right hover:text-(--theme-accent-text) transition-all cursor-pointer select-none pointer-events-auto'
             >
-              <button
-                type='button'
-                data-select-fret={fretInfo.fret}
-                aria-label={`Select ${fretInfo.fret}`}
-                class='fret-selector absolute -left-8 top-1/2 -translate-y-1/2 text-xs font-mono font-semibold text-(--theme-subtle) w-5 text-right hover:text-(--theme-accent-text) transition-all cursor-pointer select-none pointer-events-auto'
-              >
-                {isNut ? '' : fretInfo.fret}
-              </button>
+              {isNut ? '' : fretInfo.fret}
+            </button>
 
-              {fretInfo.marker === 'single' && (
-                <div class='absolute inset-0 flex items-center justify-center pointer-events-none'>
-                  <div class='fret-marker-dot w-3 h-3 rounded-full' />
-                </div>
-              )}
-              {fretInfo.marker === 'double' && (
-                <div class='absolute inset-0 pointer-events-none'>
-                  <div class='fret-marker-dot absolute top-1/2 left-[33.33%] -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full' />
-                  <div class='fret-marker-dot absolute top-1/2 left-[66.67%] -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full' />
-                </div>
-              )}
+            {fretInfo.marker === 'single' && (
+              <div class='absolute inset-0 flex items-center justify-center pointer-events-none'>
+                <div class='fret-marker-dot w-3 h-3 rounded-full' />
+              </div>
+            )}
+            {fretInfo.marker === 'double' && (
+              <div class='absolute inset-0 pointer-events-none'>
+                <div class='fret-marker-dot absolute top-1/2 left-[33.33%] -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full' />
+                <div class='fret-marker-dot absolute top-1/2 left-[66.67%] -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full' />
+              </div>
+            )}
 
-              {fretInfo.notes.map((note, stringIndex) => {
-                const stringThicknessClass = stringLabels.length === 4
+            {fretInfo.notes.map((note, stringIndex) => {
+              const stringThicknessClass =
+                stringLabels.length === 4
                   ? ['w-[2.5px]', 'w-[2px]', 'w-[1.5px]', 'w-[1px]'][stringIndex]
-                  : ['w-[3px]', 'w-[2.5px]', 'w-[2px]', 'w-[1.5px]', 'w-[1px]', 'w-[1px]'][stringIndex];
-                const isAccidental = note.includes('#');
-                const flatNote = isAccidental ? sharpToFlatMap[note] : note;
+                  : ['w-[3px]', 'w-[2.5px]', 'w-[2px]', 'w-[1.5px]', 'w-[1px]', 'w-[1px]'][
+                      stringIndex
+                    ];
+              const isAccidental = note.includes('#');
+              const flatNote = isAccidental ? sharpToFlatMap[note] : note;
 
-                return (
-                  <div class='relative flex-1 flex items-center justify-center h-full'>
-                    <div class={`guitar-string absolute inset-y-0 ${stringThicknessClass} z-0`} />
-                    <button
-                      type='button'
-                      aria-label={`Select ${note} note on fret ${fretInfo.fret}, string ${stringIndex}`}
-                      data-note={note}
-                      data-flat={flatNote}
-                      data-fret={fretInfo.fret}
-                      data-string={stringIndex}
-                      data-accidental={isAccidental ? 'true' : 'false'}
-                      data-nut={isNutOrOctave ? 'true' : 'false'}
-                      class={`note-badge z-10 flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-bold transition-all hover:scale-110 shadow-md cursor-pointer ${isNutOrOctave ? 'bg-(--theme-accent)/90 text-(--theme-page) font-extrabold' : 'bg-(--theme-page)/90 text-(--theme-accent) border border-(--theme-accent)/40'}`}
-                    >
-                      {note}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })
-      }
+              return (
+                <div class='relative flex-1 flex items-center justify-center h-full'>
+                  <div class={`guitar-string absolute inset-y-0 ${stringThicknessClass} z-0`} />
+                  <button
+                    type='button'
+                    aria-label={`Select ${note} note on fret ${fretInfo.fret}, string ${stringIndex}`}
+                    data-note={note}
+                    data-flat={flatNote}
+                    data-fret={fretInfo.fret}
+                    data-string={stringIndex}
+                    data-accidental={isAccidental ? 'true' : 'false'}
+                    data-nut={isNutOrOctave ? 'true' : 'false'}
+                    class={`note-badge z-10 flex items-center justify-center w-7 h-7 rounded-full text-[11px] font-bold transition-all hover:scale-110 shadow-md cursor-pointer ${isNutOrOctave ? 'bg-(--theme-accent)/90 text-(--theme-page) font-extrabold' : 'bg-(--theme-page)/90 text-(--theme-accent) border border-(--theme-accent)/40'}`}
+                  >
+                    {note}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
     </div>
   </div>
 </div>
@@ -367,7 +390,8 @@ const sharpToFlatMap: Record<string, string> = {
     await initAudio();
     if (!ToneModule) return;
     await ToneModule.start();
-    if (sampler) sampler.triggerAttackRelease(getNoteWithOctave(instrument, stringIndex, fret), '2n');
+    if (sampler)
+      sampler.triggerAttackRelease(getNoteWithOctave(instrument, stringIndex, fret), '2n');
   }
 
   document.querySelectorAll<HTMLElement>('[data-fretboard-root]').forEach(root => {
@@ -391,7 +415,8 @@ const sharpToFlatMap: Record<string, string> = {
     let hideAccidentals =
       persist && localStorage.getItem(storageKey('v1-bfx-hide-accidentals')) === 'true';
     let useFlats = persist && localStorage.getItem(storageKey('v1-bfx-use-flats')) === 'true';
-    let soundModeEnabled = persist && localStorage.getItem(storageKey('v1-bfx-sound-mode')) === 'true';
+    let soundModeEnabled =
+      persist && localStorage.getItem(storageKey('v1-bfx-sound-mode')) === 'true';
 
     const noteBadges = root.querySelectorAll<HTMLButtonElement>('.note-badge');
     const fretSelectors = root.querySelectorAll<HTMLButtonElement>('.fret-selector');
@@ -400,16 +425,55 @@ const sharpToFlatMap: Record<string, string> = {
     const useFlatsCb = root.querySelector<HTMLInputElement>('[id$="-use-flats"]');
     const soundModeCb = root.querySelector<HTMLInputElement>('[id$="-sound-mode"]');
     const useFlatsLabel = root.querySelector<HTMLElement>('[data-use-flats-label]');
+    const visibleFretsInput = root.querySelector<HTMLInputElement>('[data-visible-frets]');
+    const visibleFretsOutput = root.querySelector<HTMLOutputElement>('[data-visible-frets-value]');
 
     if (hideAccidentalsCb) hideAccidentalsCb.checked = hideAccidentals;
     if (useFlatsCb) useFlatsCb.checked = useFlats;
     if (soundModeCb) soundModeCb.checked = soundModeEnabled;
 
+    let visibleFrets = Number(visibleFretsInput?.max ?? 24);
+    if (visibleFretsInput && persist) {
+      const savedVisibleFrets = Number(localStorage.getItem(storageKey('v1-bfx-visible-frets')));
+      if (Number.isInteger(savedVisibleFrets) && savedVisibleFrets >= 1) {
+        visibleFrets = Math.min(savedVisibleFrets, Number(visibleFretsInput.max));
+      }
+    }
+
+    function updateVisibleFrets() {
+      const maxFret = Number(visibleFretsInput?.max ?? 24);
+      visibleFretsInput?.setAttribute('aria-valuetext', `${visibleFrets} frets`);
+      if (visibleFretsInput) visibleFretsInput.value = visibleFrets.toString();
+      if (visibleFretsOutput) visibleFretsOutput.value = visibleFrets.toString();
+
+      root.querySelectorAll<HTMLElement>('.fret-space').forEach(row => {
+        const fret = Number(row.dataset.fret ?? 0);
+        if (fret > visibleFrets) row.style.setProperty('display', 'none', 'important');
+        else row.style.removeProperty('display');
+      });
+
+      if (visibleFretsInput && persist) {
+        localStorage.setItem(storageKey('v1-bfx-visible-frets'), visibleFrets.toString());
+      }
+    }
+
+    visibleFretsInput?.addEventListener('input', () => {
+      const requestedFrets = Number(visibleFretsInput.value);
+      const maxFret = Number(visibleFretsInput.max);
+      if (!Number.isInteger(requestedFrets)) return;
+      visibleFrets = Math.max(1, Math.min(maxFret, requestedFrets));
+      updateVisibleFrets();
+    });
+
+    updateVisibleFrets();
+
     function saveSelectionState() {
       if (!persist) return;
-      if (selectedNote !== null) localStorage.setItem(storageKey('v1-bfx-selected-note'), selectedNote);
+      if (selectedNote !== null)
+        localStorage.setItem(storageKey('v1-bfx-selected-note'), selectedNote);
       else localStorage.removeItem(storageKey('v1-bfx-selected-note'));
-      if (selectedFret !== null) localStorage.setItem(storageKey('v1-bfx-selected-fret'), selectedFret);
+      if (selectedFret !== null)
+        localStorage.setItem(storageKey('v1-bfx-selected-fret'), selectedFret);
       else localStorage.removeItem(storageKey('v1-bfx-selected-fret'));
       if (selectedString !== null)
         localStorage.setItem(storageKey('v1-bfx-selected-string'), selectedString);
@@ -597,7 +661,8 @@ const sharpToFlatMap: Record<string, string> = {
 
     soundModeCb?.addEventListener('change', event => {
       soundModeEnabled = (event.target as HTMLInputElement).checked;
-      if (persist) localStorage.setItem(storageKey('v1-bfx-sound-mode'), soundModeEnabled.toString());
+      if (persist)
+        localStorage.setItem(storageKey('v1-bfx-sound-mode'), soundModeEnabled.toString());
       if (soundModeEnabled) void initAudio();
     });
 

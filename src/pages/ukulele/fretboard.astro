@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file ukulele/fretboard.astro
  * @author Alexandru Delegeanu
- * @version 1.1
+ * @version 1.2
  * @description Ukulele fretboard note explorer in standard G-C-E-A tuning.
  */
 
@@ -19,14 +19,12 @@ import GeneralLayout from '#layouts/GeneralLayout.astro';
 
 <GeneralLayout>
   <div class='bg-(--theme-page) min-h-dvh flex justify-center text-(--theme-text)'>
-    <div
-      class='w-full max-w-xl flex flex-col items-center bg-(--theme-surface) p-6 rounded-xl shadow-2xl'
-    >
+    <div class='w-full max-w-xl flex flex-col items-center bg-(--theme-surface) p-6 rounded-xl shadow-2xl'>
       <PageHeader>
         <UkuleleIcon class='w-5.5 h-5.5 text-(--theme-accent-strong)/80' />
         Ukulele Fretboard
       </PageHeader>
-      <Fretboard id='ukulele-fretboard' instrument='ukulele' />
+      <Fretboard id='ukulele-fretboard' instrument='ukulele' showFretCountControl={true} />
     </div>
   </div>
 </GeneralLayout>

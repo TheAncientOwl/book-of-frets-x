@@ -7,7 +7,7 @@
  *
  * @file guitar/fretboard.astro
  * @author Alexandru Delegeanu
- * @version 1.8
+ * @version 1.9
  * @description Neck notes cheat sheet with exclusive highlighting, LocalStorage, Wood Grain Texture, and Tone.js Audio
  */
 import '#styles/global.css';
@@ -19,14 +19,12 @@ import GeneralLayout from '#layouts/GeneralLayout.astro';
 
 <GeneralLayout>
   <div class='bg-(--theme-page) min-h-dvh flex justify-center text-(--theme-text)'>
-    <div
-      class='w-full max-w-xl flex flex-col items-center bg-(--theme-surface) p-6 rounded-xl shadow-2xl'
-    >
+    <div class='w-full max-w-xl flex flex-col items-center bg-(--theme-surface) p-6 rounded-xl shadow-2xl'>
       <PageHeader>
         <Icon name='game-icons:guitar' class='w-5.5 h-5.5 text-(--theme-accent-strong)/80' />
         Fretboard
       </PageHeader>
-      <Fretboard id='fretboard' />
+      <Fretboard id='fretboard' showFretCountControl={true} />
     </div>
   </div>
 </GeneralLayout>
