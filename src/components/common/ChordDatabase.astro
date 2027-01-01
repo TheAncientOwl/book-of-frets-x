@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file common/ChordDatabase.astro
  * @author Alexandru Delegeanu
- * @version 1.0
+ * @version 1.1
  * @description Chord database browser with root-letter navigation and regex filtering.
  */
 
@@ -79,42 +79,11 @@ const positions = definitions.flatMap(definition =>
   data-root-letter={selectedLetter}
   class='w-full min-h-dvh flex flex-col p-4 md:p-4 md:rounded-lg max-w-full md:max-w-6xl mx-auto bg-(--theme-surface)/70'
 >
-  <header class='flex flex-col items-center gap-3 mb-5 text-center'>
-    <h1 class='text-2xl font-bold text-(--theme-accent-text)'>
+  <header class='flex flex-col items-center gap-4 mb-5 text-center'>
+    <h1 class='sr-only'>
       {instrumentName} chord database{selectedLetter ? ` - ${selectedLetter}` : ''}
     </h1>
-    <nav aria-label='Choose a chord root letter' class='flex flex-wrap justify-center gap-2'>
-      {letters.map(rootLetter => (
-        <a
-          href={`${import.meta.env.BASE_URL}${instrument}/chords-db/${rootLetter.toLowerCase()}`}
-          aria-current={selectedLetter === rootLetter ? 'page' : undefined}
-          class:list={[
-            'min-w-10 rounded-lg border px-3 py-2 text-center font-semibold transition-colors',
-            selectedLetter === rootLetter
-              ? 'border-(--theme-accent-strong) bg-(--theme-accent-strong) text-(--theme-surface)'
-              : 'border-(--theme-accent-strong)/40 text-(--theme-accent-text) hover:bg-(--theme-surface-hover)',
-          ]}
-        >
-          {rootLetter}
-        </a>
-      ))}
-    </nav>
-    {selectedLetter ? (
-      <p data-chord-position-count class='text-sm text-(--theme-muted)'>
-        {positions.length} chord positions for roots beginning with {selectedLetter}.
-      </p>
-    ) : (
-      <p class='text-sm text-(--theme-muted)'>Choose a letter to browse its chord positions.</p>
-    )}
-    {selectedLetter && (
-      <div class='w-62.5'>
-        <SearchBar placeholder={`Search ${selectedLetter} chords (regex)...`} />
-        <p class='mt-1 text-xs text-(--theme-muted)'>
-          Exact match by default; use a pattern like <code>A.*</code> for variations.
-        </p>
-      </div>
-    )}
-    <p class='text-xs text-(--theme-muted)'>
+    <p class='-mt-1 text-xs text-(--theme-muted) sm:mt-0'>
       Chord data by{' '}
       <a
         href='https://github.com/tombatossals/chords-db'
@@ -126,6 +95,42 @@ const positions = definitions.flatMap(definition =>
       </a>
       , licensed under MIT.
     </p>
+    <div class='w-full min-h-12 flex items-center justify-center'>
+      <nav
+        aria-label='Choose a chord root letter'
+        class='flex flex-wrap justify-center gap-1 sm:gap-2'
+      >
+        {letters.map(rootLetter => (
+          <a
+            href={`${import.meta.env.BASE_URL}${instrument}/chords-db/${rootLetter.toLowerCase()}`}
+            aria-current={selectedLetter === rootLetter ? 'page' : undefined}
+            class:list={[
+              'min-w-8 rounded-lg border px-2 py-1.5 text-center font-semibold transition-colors',
+              selectedLetter === rootLetter
+                ? 'border-(--theme-accent-strong) bg-(--theme-accent-strong) text-(--theme-surface)'
+                : 'border-(--theme-accent-strong)/40 text-(--theme-accent-text) hover:bg-(--theme-surface-hover)',
+            ]}
+          >
+            {rootLetter}
+          </a>
+        ))}
+      </nav>
+    </div>
+    {selectedLetter ? (
+      <div class='w-full max-w-md'>
+        <SearchBar placeholder={`Search ${selectedLetter} chords...`} />
+        <p class='mt-1 text-xs text-(--theme-muted)'>
+          Exact match by default; use a pattern like <code>A.*</code> for variations.
+        </p>
+      </div>
+    ) : (
+      <p class='text-sm text-(--theme-muted)'>Choose a letter to browse its chord positions.</p>
+    )}
+    {selectedLetter ? (
+      <p data-chord-position-count class='text-sm text-(--theme-muted)'>
+        {positions.length} chord positions for roots beginning with {selectedLetter}.
+      </p>
+    ) : null}
   </header>
 
   {selectedLetter && positions.length > 0 ? (
