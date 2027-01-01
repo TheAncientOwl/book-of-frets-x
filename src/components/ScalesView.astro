@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file ScalesView.astro
  * @author Alexandru Delegeanu
- * @version 1.7
+ * @version 1.8
  * @description Shared instrument scale selector and fretboard view.
  */
 import { getAllScales, getFretboardPositions, getScaleInfo, TUNINGS } from '../utils/scales';
@@ -53,7 +53,6 @@ const lineWidths =
 
     <div class='w-full max-w-3xl rounded-xl border border-(--theme-accent-strong)/30 bg-(--theme-page)/40 p-4 sm:p-5'>
       <div class='mb-4'>
-        <h2 class='text-sm font-bold text-(--theme-text)'>Scale settings</h2>
         <p class='mt-1 text-xs text-(--theme-muted)'>
           Choose a root and scale, then customize fretboard markers and sound.
         </p>
@@ -63,7 +62,7 @@ const lineWidths =
           Root note
           <select
             data-root-select
-            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-text) outline-none focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
+            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-accent) outline-none focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
           >
             {rootNotes.map(note => (
               <option value={note} selected={note === initialRoot}>
@@ -77,7 +76,7 @@ const lineWidths =
           Scale
           <select
             data-scale-select
-            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-text) outline-none focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
+            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-accent) outline-none focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
           >
             {scaleNames.map(name => (
               <option value={name} selected={name === initialScale}>
@@ -106,7 +105,7 @@ const lineWidths =
           <select
             data-display-mode
             aria-label='Fretboard marker labels'
-            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-text) outline-none focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
+            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-accent) outline-none focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
           >
             <option value='notes' selected>
               Notes
@@ -128,11 +127,15 @@ const lineWidths =
       </h2>
       <p class='mt-2 text-sm text-(--theme-text)'>
         <span class='font-semibold text-(--theme-muted)'>Notes:</span>{' '}
-        <span data-scale-notes>{scaleInfo.notes.join(' · ')}</span>
+        <span data-scale-notes class='text-(--theme-accent)'>
+          {scaleInfo.notes.join(' · ')}
+        </span>
       </p>
       <p class='mt-1 text-sm text-(--theme-text)'>
         <span class='font-semibold text-(--theme-muted)'>Intervals:</span>{' '}
-        <span data-scale-intervals>{scaleInfo.intervals.join(' · ')}</span>
+        <span data-scale-intervals class='text-(--theme-accent)'>
+          {scaleInfo.intervals.join(' · ')}
+        </span>
       </p>
     </div>
 
