@@ -7,7 +7,7 @@
  *
  * @file SongSectionEntry.astro
  * @author Alexandru Delegeanu
- * @version 1.1
+ * @version 1.2
  * @description Master entry switcher routing to correct layout version renderers.
  */
 
@@ -53,78 +53,76 @@ const rendererType = entry.renderer;
 ---
 
 <div class='flex flex-col items-center w-full overflow-x-auto md:overflow-x-hidden'>
-  {
-    (() => {
-      switch (rendererType) {
-        case 'chords-v1':
-          return (
-            <ChordsV1Renderer
-              chordsIndex={chordsIndex}
-              chordType={chordType}
-              data={entry.data as TChordsV1SectionEntry[]}
-              strumms={strumms}
-              showLyrics={showLyrics}
-              lyrics={lyrics}
-            />
-          );
-        case 'chords-v2':
-          return (
-            <ChordsV2Renderer
-              data={entry.data as TChordsV2SectionData}
-              strummingPatterns={strumms}
-              showLyrics={showLyrics}
-              lyrics={lyrics}
-              chordsIndex={chordsIndex}
-              songSettings={songSettings}
-              chordType={chordType}
-            />
-          );
-        case 'chords-v3':
-          return (
-            <ChordsV3Renderer
-              data={entry.data as TChordsV3SectionData}
-              strummingPatterns={strumms}
-              showLyrics={showLyrics}
-              lyrics={lyrics}
-              chordsIndex={chordsIndex}
-              songSettings={songSettings}
-              chordType={chordType}
-            />
-          );
-        case 'chords-v4':
-          return (
-            <ChordsV4Renderer
-              data={entry.data as TChordsV4SectionData}
-              strummingPatterns={strumms}
-              showLyrics={showLyrics}
-              lyrics={lyrics}
-              chordsIndex={chordsIndex}
-              songSettings={songSettings}
-              chordType={chordType}
-            />
-          );
-        case 'gtab-v1':
-          return <GuitarTabsV1Renderer data={entry.data as TGTabV1SectionData} />;
-        case 'ukulele-tabs-v1':
-          return (
-            <UkuleleTabsV1Renderer data={entry.data as TUkuleleTabsV1SectionData} />
-          );
+  {(() => {
+    switch (rendererType) {
+      case 'chords-v1':
+        return (
+          <ChordsV1Renderer
+            chordsIndex={chordsIndex}
+            chordType={chordType}
+            data={entry.data as TChordsV1SectionEntry[]}
+            strumms={strumms}
+            showLyrics={showLyrics}
+            lyrics={lyrics}
+          />
+        );
+      case 'chords-v2':
+        return (
+          <ChordsV2Renderer
+            data={entry.data as TChordsV2SectionData}
+            strummingPatterns={strumms}
+            showLyrics={showLyrics}
+            lyrics={lyrics}
+            chordsIndex={chordsIndex}
+            songSettings={songSettings}
+            chordType={chordType}
+          />
+        );
+      case 'chords-v3':
+        return (
+          <ChordsV3Renderer
+            data={entry.data as TChordsV3SectionData}
+            strummingPatterns={strumms}
+            showLyrics={showLyrics}
+            lyrics={lyrics}
+            chordsIndex={chordsIndex}
+            songSettings={songSettings}
+            chordType={chordType}
+          />
+        );
+      case 'chords-v4':
+        return (
+          <ChordsV4Renderer
+            data={entry.data as TChordsV4SectionData}
+            strummingPatterns={strumms}
+            showLyrics={showLyrics}
+            lyrics={lyrics}
+            chordsIndex={chordsIndex}
+            songSettings={songSettings}
+            chordType={chordType}
+          />
+        );
+      case 'gtab-v1':
+        return (
+          <GuitarTabsV1Renderer data={entry.data as TGTabV1SectionData} instrument={chordType} />
+        );
+      case 'ukulele-tabs-v1':
+        return <UkuleleTabsV1Renderer data={entry.data as TUkuleleTabsV1SectionData} />;
 
-        default:
-          console.error(`Unimplemented chords type "${rendererType}"`);
-          return (
-            <div class='relative group inline-block bg-(--theme-black) text-(--theme-error-strong) px-2 py-1 rounded cursor-help font-medium text-sm'>
-              {`[Configuration-Error] Unimplemented renderer type "${rendererType}"`}
+      default:
+        console.error(`Unimplemented chords type "${rendererType}"`);
+        return (
+          <div class='relative group inline-block bg-(--theme-black) text-(--theme-error-strong) px-2 py-1 rounded cursor-help font-medium text-sm'>
+            {`[Configuration-Error] Unimplemented renderer type "${rendererType}"`}
 
-              {/* Native Tailwind CSS implementation of the fall-back debug tooltip */}
-              <div class='absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 p-3 bg-(--theme-surface) border border-(--theme-accent-text)/60 rounded-md shadow-2xl max-w-[600px] w-max pointer-events-none'>
-                <pre class='font-mono text-xs text-(--theme-text)/70 whitespace-pre-wrap'>
+            {/* Native Tailwind CSS implementation of the fall-back debug tooltip */}
+            <div class='absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 p-3 bg-(--theme-surface) border border-(--theme-accent-text)/60 rounded-md shadow-2xl max-w-[600px] w-max pointer-events-none'>
+              <pre class='font-mono text-xs text-(--theme-text)/70 whitespace-pre-wrap'>
                   {JSON.stringify(entry, null, 2)}
                 </pre>
-              </div>
             </div>
-          );
-      }
-    })()
-  }
+          </div>
+        );
+    }
+  })()}
 </div>
