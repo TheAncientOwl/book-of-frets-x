@@ -1,0 +1,32 @@
+---
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2027                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file ukulele/chords-db/[letter].astro
+ * @author Alexandru Delegeanu
+ * @version 1.0
+ * @description Static ukulele chord database page for a selected root letter.
+ */
+
+import '#styles/global.css';
+
+import ChordsLayout from '#layouts/ChordsLayout.astro';
+import ChordDatabase from '#components/common/ChordDatabase.astro';
+
+export function getStaticPaths() {
+  return 'ABCDEFG'.split('').map(letter => ({
+    params: { letter: letter.toLowerCase() },
+    props: { letter },
+  }));
+}
+
+const { letter } = Astro.props;
+---
+
+<ChordsLayout>
+  <div class='bg-(--theme-page) min-h-dvh'>
+    <ChordDatabase instrument='ukulele' letter={letter} />
+  </div>
+</ChordsLayout>

@@ -1,0 +1,195 @@
+---
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2027                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file common/ChordDatabase.astro
+ * @author Alexandru Delegeanu
+ * @version 1.0
+ * @description Chord database browser with root-letter navigation and regex filtering.
+ */
+
+import Chord from '#components/common/Chord.astro';
+import SearchBar from '#components/common/SearchBar.astro';
+import type { TChord, TFret, TChordString } from '#types/chord';
+import guitarDatabase from '#public/chords-db/guitar.json';
+import ukuleleDatabase from '#public/chords-db/ukulele.json';
+
+interface Props {
+  instrument: 'guitar' | 'ukulele';
+  letter?: string;
+}
+
+interface ChordPosition {
+  frets: number[];
+  fingers: number[];
+  baseFret: number;
+}
+
+interface ChordDefinition {
+  key: string;
+  suffix: string;
+  positions: ChordPosition[];
+}
+
+interface ChordDatabase {
+  chords: Record<string, ChordDefinition[]>;
+}
+
+const { instrument, letter } = Astro.props;
+const instrumentName = instrument === 'guitar' ? 'Guitar' : 'Ukulele';
+const database = (instrument === 'guitar' ? guitarDatabase : ukuleleDatabase) as ChordDatabase;
+const selectedLetter = letter?.toUpperCase();
+const strings: TChordString[] =
+  instrument === 'guitar' ? ['E', 'A', 'D', 'G', 'B', 'e'] : ['G', 'C', 'E', 'A'];
+const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const definitions = selectedLetter
+  ? Object.values(database.chords)
+      .flat()
+      .filter(chord => chord.key.startsWith(selectedLetter))
+      .sort((a, b) => a.key.localeCompare(b.key) || a.suffix.localeCompare(b.suffix))
+  : [];
+
+const positions = definitions.flatMap(definition =>
+  definition.positions.map((position, positionIndex) => {
+    const frets: TFret[] = Array.from({ length: 4 }, () => ({}));
+    position.frets.forEach((fret, stringIndex) => {
+      const string = strings[stringIndex];
+      if (!string) return;
+      if (fret === -1) frets[0][string] = -1;
+      else if (fret > 0 && fret <= frets.length) {
+        frets[fret - 1][string] = position.fingers[stringIndex] ?? 0;
+      }
+    });
+
+    const name =
+      definition.suffix === 'major'
+        ? definition.key
+        : `${definition.key}${definition.suffix === 'minor' ? 'm' : definition.suffix}`;
+    const chord: TChord = { name, frets };
+    if (position.baseFret > 1) chord.startFret = position.baseFret;
+    return { chord, positionNumber: positionIndex + 1 };
+  }),
+);
+---
+
+<section
+  data-chord-database
+  data-root-letter={selectedLetter}
+  class='w-full min-h-dvh flex flex-col p-4 md:p-4 md:rounded-lg max-w-full md:max-w-6xl mx-auto bg-(--theme-surface)/70'
+>
+  <header class='flex flex-col items-center gap-3 mb-5 text-center'>
+    <h1 class='text-2xl font-bold text-(--theme-accent-text)'>
+      {instrumentName} chord database{selectedLetter ? ` - ${selectedLetter}` : ''}
+    </h1>
+    <nav aria-label='Choose a chord root letter' class='flex flex-wrap justify-center gap-2'>
+      {letters.map(rootLetter => (
+        <a
+          href={`${import.meta.env.BASE_URL}${instrument}/chords-db/${rootLetter.toLowerCase()}`}
+          aria-current={selectedLetter === rootLetter ? 'page' : undefined}
+          class:list={[
+            'min-w-10 rounded-lg border px-3 py-2 text-center font-semibold transition-colors',
+            selectedLetter === rootLetter
+              ? 'border-(--theme-accent-strong) bg-(--theme-accent-strong) text-(--theme-surface)'
+              : 'border-(--theme-accent-strong)/40 text-(--theme-accent-text) hover:bg-(--theme-surface-hover)',
+          ]}
+        >
+          {rootLetter}
+        </a>
+      ))}
+    </nav>
+    {selectedLetter ? (
+      <p data-chord-position-count class='text-sm text-(--theme-muted)'>
+        {positions.length} chord positions for roots beginning with {selectedLetter}.
+      </p>
+    ) : (
+      <p class='text-sm text-(--theme-muted)'>Choose a letter to browse its chord positions.</p>
+    )}
+    {selectedLetter && (
+      <div class='w-62.5'>
+        <SearchBar placeholder={`Search ${selectedLetter} chords (regex)...`} />
+        <p class='mt-1 text-xs text-(--theme-muted)'>
+          Exact match by default; use a pattern like <code>A.*</code> for variations.
+        </p>
+      </div>
+    )}
+    <p class='text-xs text-(--theme-muted)'>
+      Chord data by{' '}
+      <a
+        href='https://github.com/tombatossals/chords-db'
+        target='_blank'
+        rel='noreferrer'
+        class='underline'
+      >
+        tombatossals/chords-db
+      </a>
+      , licensed under MIT.
+    </p>
+  </header>
+
+  {selectedLetter && positions.length > 0 ? (
+    <div class='flex flex-wrap justify-center items-center gap-y-1 gap-x-9 max-w-6xl mx-auto'>
+      {positions.map(({ chord }) => (
+        <div
+          data-chord-card
+          data-chord-name={chord.name.toLowerCase()}
+          class='chord-card-wrapper transition-opacity duration-200 w-[13em] p-[1em] text-[0.6em] flex items-center justify-center'
+        >
+          <Chord {...chord} type={instrument} />
+        </div>
+      ))}
+    </div>
+  ) : selectedLetter ? (
+    <p class='text-center text-sm text-(--theme-muted)'>No chords found for this root letter.</p>
+  ) : null}
+</section>
+
+<script>
+  const initializedDatabases = new WeakSet<HTMLElement>();
+
+  function setupChordSearch(): void {
+    document.querySelectorAll<HTMLElement>('[data-chord-database]').forEach(database => {
+      if (initializedDatabases.has(database)) return;
+      initializedDatabases.add(database);
+
+      const cards = database.querySelectorAll<HTMLElement>('[data-chord-card]');
+      const count = database.querySelector<HTMLElement>('[data-chord-position-count]');
+      const rootLetter = database.dataset.rootLetter;
+      if (!count || !rootLetter) return;
+
+      database.addEventListener('search-change', event => {
+        const customEvent = event as CustomEvent<{ query?: string }>;
+        const query = (customEvent.detail?.query ?? '').trim();
+        let matcher: RegExp | undefined;
+
+        if (query) {
+          try {
+            matcher = new RegExp(`^(?:${query})$`, 'i');
+          } catch {
+            cards.forEach(card => {
+              card.style.display = 'none';
+            });
+            count.textContent = 'Invalid regular expression.';
+            return;
+          }
+        }
+
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+          const matches = matcher?.test(card.dataset.chordName ?? '') ?? true;
+          card.style.display = matches ? '' : 'none';
+          if (matches) visibleCount++;
+        });
+
+        count.textContent = query
+          ? `${visibleCount} of ${cards.length} chord positions match.`
+          : `${cards.length} chord positions for roots beginning with ${rootLetter}.`;
+      });
+    });
+  }
+
+  setupChordSearch();
+  document.addEventListener('astro:after-swap', setupChordSearch);
+</script>

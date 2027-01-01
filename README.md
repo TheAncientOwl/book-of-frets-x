@@ -35,6 +35,10 @@ The palettes include Banananana, Bright Sky, Bubble Gum, Catpuccin, Cherry, Hazb
 
 The JSON file is validated by [`themes-index.schema.json`](./project/schemas/themes-index.schema.json). Palette keys map to the app's shared CSS variables (`page`, `surface`, `surfaceRaised`, `surfaceHover`, `text`, `muted`, `subtle`, `accent`, `accentText`, `accentStrong`, `highlight`, `onAccent`, `overlay`, and `scrollbar`).
 
+### Full chord databases
+
+The curated chord pages link to guitar and ukulele catalogs sourced from [tombatossals/chords-db](https://github.com/tombatossals/chords-db). Browse chord positions by root letter using the A–G buttons; diagrams use the app's existing chord design. Search within a letter page is case-insensitive and regex-enabled, with plain queries matched against the full chord name (`A` matches only `A`; `A.*` finds variations). The pinned upstream JSON is in [`public/chords-db/`](./public/chords-db/). Existing curated chords and song chord data remain unchanged. The upstream MIT license is retained at [`public/chords-db/LICENSE`](./public/chords-db/LICENSE); the data is pinned to commit [`df06fa7`](https://github.com/tombatossals/chords-db/commit/df06fa7b425cf5fd29485ff6591236b3557e3fac).
+
 ## 🎶 Motivation
 
 As a guitar learner, I found myself frustrated with the tedious process of writing chords and songs by hand. I wanted a prettier, more extensible solution that could grow with my learning journey. BookOfFrets was born out of this desire to create an intuitive and visually appealing tool that makes learning guitar more enjoyable and accessible.

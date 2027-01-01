@@ -36,6 +36,12 @@ const sortedChords = Object.entries(chordsIndex)
       <div class='flex mx-auto justify-center w-[250px] mb-5'>
         <SearchBar placeholder='Search chords...' />
       </div>
+      <a
+        href={`${import.meta.env.BASE_URL}guitar/chords-db`}
+        class='mx-auto mb-5 rounded-lg border border-(--theme-accent-strong)/40 px-4 py-2 text-sm font-semibold text-(--theme-accent-text) hover:bg-(--theme-surface-hover)'
+      >
+        Browse full guitar chord database
+      </a>
 
       {/* Scrollable list content frame */}
       <div class='flex-1 overflow-y-auto pr-1'>
@@ -43,17 +49,15 @@ const sortedChords = Object.entries(chordsIndex)
           id='chords-grid'
           class='flex flex-wrap justify-center items-center gap-y-1 gap-x-9 max-w-6xl mx-auto'
         >
-          {
-            sortedChords.map(([chordKeyName, chordConfig]) => (
-              <div
-                data-chord-name={chordConfig.name.toLowerCase()}
-                data-chord-key={chordKeyName}
-                class='chord-card-wrapper transition-opacity duration-200 w-[13em] p-[1em] text-[0.6em] flex items-center justify-center'
-              >
-                <Chord {...chordConfig} />
-              </div>
-            ))
-          }
+          {sortedChords.map(([chordKeyName, chordConfig]) => (
+            <div
+              data-chord-name={chordConfig.name.toLowerCase()}
+              data-chord-key={chordKeyName}
+              class='chord-card-wrapper transition-opacity duration-200 w-[13em] p-[1em] text-[0.6em] flex items-center justify-center'
+            >
+              <Chord {...chordConfig} />
+            </div>
+          ))}
         </div>
       </div>
     </div>

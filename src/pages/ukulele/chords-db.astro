@@ -1,0 +1,23 @@
+---
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2027                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file ukulele/chords-db.astro
+ * @author Alexandru Delegeanu
+ * @version 1.0
+ * @description Ukulele chord database root selector page.
+ */
+
+import '#styles/global.css';
+
+import ChordsLayout from '#layouts/ChordsLayout.astro';
+import ChordDatabase from '#components/common/ChordDatabase.astro';
+---
+
+<ChordsLayout>
+  <div class='bg-(--theme-page) min-h-dvh'>
+    <ChordDatabase instrument='ukulele' />
+  </div>
+</ChordsLayout>
