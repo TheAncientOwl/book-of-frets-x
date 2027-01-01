@@ -1,0 +1,1 @@
+import{r as e,t}from"./song-settings.BIVsB4KA.js";function n(){try{t(document,e())}catch(e){console.error(`Failed to apply saved chord settings.`,e)}}n(),document.addEventListener(`astro:after-swap`,n),window.addEventListener(`storage`,e=>{e.key===`book-of-frets-song-settings`&&n()}),window.addEventListener(`song-settings-changed`,n);
