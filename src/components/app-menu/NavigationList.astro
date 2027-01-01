@@ -7,7 +7,7 @@
  *
  * @file NavigationList.astro
  * @author Alexandru Delegeanu
- * @version 1.7
+ * @version 1.9
  * @description Native navigation links layer handling session storage metrics.
  */
 
@@ -60,6 +60,18 @@ const { id = 'main-nav-list' } = Astro.props;
       </h2>
       <ul class='m-0 grid list-none grid-cols-2 gap-2 p-0'>
         <li>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}guitar/songs` class='menu-link'>
+            <Icon name='material-symbols:library-music' class='menu-icon' />
+            <span>Songs</span>
+          </a>
+        </li>
+        <li>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}guitar/tuner` class='menu-link'>
+            <Icon name='material-symbols:tune' class='menu-icon' />
+            <span>Tuner</span>
+          </a>
+        </li>
+        <li>
           <a data-nav-item href=`${import.meta.env.BASE_URL}guitar/fretboard` class='menu-link'>
             <Icon name='game-icons:guitar' class='menu-icon' />
             <span>Fretboard</span>
@@ -72,21 +84,15 @@ const { id = 'main-nav-list' } = Astro.props;
           </a>
         </li>
         <li>
-          <a data-nav-item href=`${import.meta.env.BASE_URL}guitar/tuner` class='menu-link'>
-            <Icon name='material-symbols:tune' class='menu-icon' />
-            <span>Tuner</span>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}guitar/scales` class='menu-link'>
+            <Icon name='material-symbols:music-note' class='menu-icon' />
+            <span>Scales</span>
           </a>
         </li>
         <li>
           <a data-nav-item href=`${import.meta.env.BASE_URL}guitar/practice` class='menu-link'>
             <Icon name='material-symbols:track-changes' class='menu-icon' />
             <span>Practice</span>
-          </a>
-        </li>
-        <li class='col-span-2'>
-          <a data-nav-item href=`${import.meta.env.BASE_URL}guitar/songs` class='menu-link'>
-            <Icon name='material-symbols:library-music' class='menu-icon' />
-            <span>Songs</span>
           </a>
         </li>
       </ul>
@@ -97,6 +103,18 @@ const { id = 'main-nav-list' } = Astro.props;
         Ukulele
       </h2>
       <ul class='m-0 grid list-none grid-cols-2 gap-2 p-0'>
+        <li>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}ukulele/songs` class='menu-link'>
+            <Icon name='material-symbols:library-music' class='menu-icon' />
+            <span>Songs</span>
+          </a>
+        </li>
+        <li>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}ukulele/tuner` class='menu-link'>
+            <Icon name='material-symbols:tune' class='menu-icon' />
+            <span>Tuner</span>
+          </a>
+        </li>
         <li>
           <a data-nav-item href=`${import.meta.env.BASE_URL}ukulele/fretboard` class='menu-link'>
             <UkuleleIcon class='menu-icon' />
@@ -110,21 +128,15 @@ const { id = 'main-nav-list' } = Astro.props;
           </a>
         </li>
         <li>
-          <a data-nav-item href=`${import.meta.env.BASE_URL}ukulele/tuner` class='menu-link'>
-            <Icon name='material-symbols:tune' class='menu-icon' />
-            <span>Tuner</span>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}ukulele/scales` class='menu-link'>
+            <Icon name='material-symbols:music-note' class='menu-icon' />
+            <span>Scales</span>
           </a>
         </li>
         <li>
           <a data-nav-item href=`${import.meta.env.BASE_URL}ukulele/practice` class='menu-link'>
             <Icon name='material-symbols:track-changes' class='menu-icon' />
             <span>Practice</span>
-          </a>
-        </li>
-        <li class='col-span-2'>
-          <a data-nav-item href=`${import.meta.env.BASE_URL}ukulele/songs` class='menu-link'>
-            <Icon name='material-symbols:library-music' class='menu-icon' />
-            <span>Songs</span>
           </a>
         </li>
       </ul>
@@ -136,9 +148,9 @@ const { id = 'main-nav-list' } = Astro.props;
       </h2>
       <ul class='m-0 grid list-none grid-cols-2 gap-2 p-0'>
         <li>
-          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/fretboard` class='menu-link'>
-            <Icon name='material-symbols:music-note' class='menu-icon' />
-            <span>Fretboard</span>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/songs` class='menu-link'>
+            <Icon name='material-symbols:library-music' class='menu-icon' />
+            <span>Songs</span>
           </a>
         </li>
         <li>
@@ -148,15 +160,21 @@ const { id = 'main-nav-list' } = Astro.props;
           </a>
         </li>
         <li>
-          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/practice` class='menu-link'>
-            <Icon name='material-symbols:track-changes' class='menu-icon' />
-            <span>Practice</span>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/fretboard` class='menu-link'>
+            <Icon name='material-symbols:music-note' class='menu-icon' />
+            <span>Fretboard</span>
           </a>
         </li>
         <li>
-          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/songs` class='menu-link col-span-2'>
-            <Icon name='material-symbols:library-music' class='menu-icon' />
-            <span>Songs</span>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/scales` class='menu-link'>
+            <Icon name='material-symbols:music-note' class='menu-icon' />
+            <span>Scales</span>
+          </a>
+        </li>
+        <li>
+          <a data-nav-item href=`${import.meta.env.BASE_URL}bass/practice` class='menu-link'>
+            <Icon name='material-symbols:track-changes' class='menu-icon' />
+            <span>Practice</span>
           </a>
         </li>
       </ul>

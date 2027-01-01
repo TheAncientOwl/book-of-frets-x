@@ -1,0 +1,381 @@
+---
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2026                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file ScalesView.astro
+ * @author Alexandru Delegeanu
+ * @version 1.7
+ * @description Shared instrument scale selector and fretboard view.
+ */
+import { getAllScales, getFretboardPositions, getScaleInfo, TUNINGS } from '../utils/scales';
+
+type Instrument = 'guitar' | 'bass' | 'ukulele';
+
+interface Props {
+  instrument: Instrument;
+}
+
+const { instrument } = Astro.props;
+const tuning = TUNINGS[instrument];
+const maxFrets = instrument === 'ukulele' ? 12 : 15;
+const rootNotes = ['C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const scaleNames = getAllScales();
+const initialRoot = 'C';
+const initialScale = 'major';
+const scaleInfo = getScaleInfo(initialRoot, initialScale);
+const positions = getFretboardPositions(initialRoot, initialScale, tuning, maxFrets);
+const positionsByLocation = new Map(
+  positions.map(position => [`${position.stringIndex}:${position.fret}`, position]),
+);
+const frets = Array.from({ length: maxFrets + 1 }, (_, fret) => fret);
+const instrumentName = instrument.charAt(0).toUpperCase() + instrument.slice(1);
+const gridStyle = `grid-template-columns: 5rem repeat(${maxFrets + 1}, 3.5rem)`;
+const lineWidths =
+  instrument === 'bass'
+    ? [1.5, 2, 3, 4]
+    : instrument === 'ukulele'
+      ? [1, 1.5, 2, 2.5]
+      : [1, 1, 1.5, 2, 2.5, 3];
+---
+
+<div
+  data-scales-view
+  data-instrument={instrument}
+  data-max-frets={maxFrets}
+  class='min-h-dvh bg-(--theme-page) px-4 text-(--theme-text) max-sm:px-0'
+>
+  <section class='mx-auto flex w-full max-w-5xl flex-col items-center rounded-xl bg-(--theme-surface) p-4 shadow-2xl max-sm:rounded-none max-sm:px-0 sm:p-6'>
+    <h1 class='mb-6 flex items-center gap-2 text-center text-2xl font-extrabold tracking-wide text-(--theme-accent)'>
+      {instrumentName} Scales
+    </h1>
+
+    <div class='w-full max-w-3xl rounded-xl border border-(--theme-accent-strong)/30 bg-(--theme-page)/40 p-4 sm:p-5'>
+      <div class='mb-4'>
+        <h2 class='text-sm font-bold text-(--theme-text)'>Scale settings</h2>
+        <p class='mt-1 text-xs text-(--theme-muted)'>
+          Choose a root and scale, then customize fretboard markers and sound.
+        </p>
+      </div>
+      <div class='grid gap-4 sm:grid-cols-2'>
+        <label class='flex flex-col gap-1.5 text-sm font-semibold text-(--theme-muted)'>
+          Root note
+          <select
+            data-root-select
+            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-text) outline-none focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
+          >
+            {rootNotes.map(note => (
+              <option value={note} selected={note === initialRoot}>
+                {note}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label class='flex flex-col gap-1.5 text-sm font-semibold text-(--theme-muted)'>
+          Scale
+          <select
+            data-scale-select
+            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-text) outline-none focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
+          >
+            {scaleNames.map(name => (
+              <option value={name} selected={name === initialScale}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label
+          class='flex flex-col gap-1.5 text-sm font-semibold text-(--theme-muted) sm:col-span-2'
+          for={`${instrument}-scale-search`}
+        >
+          Filter scale list
+          <input
+            id={`${instrument}-scale-search`}
+            data-scale-search
+            type='search'
+            placeholder='Try “pentatonic” or “harmonic minor”'
+            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-text) outline-none placeholder:text-(--theme-subtle) focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
+          />
+        </label>
+
+        <label class='flex flex-col gap-1.5 text-sm font-semibold text-(--theme-muted)'>
+          Markers
+          <select
+            data-display-mode
+            aria-label='Fretboard marker labels'
+            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-text) outline-none focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
+          >
+            <option value='notes' selected>
+              Notes
+            </option>
+            <option value='intervals'>Intervals</option>
+          </select>
+        </label>
+
+        <label class='flex min-h-11 cursor-pointer items-center gap-2 self-end rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2 text-sm font-semibold text-(--theme-muted) transition-colors hover:border-(--theme-accent)/60 hover:text-(--theme-text)'>
+          <input data-sound-mode type='checkbox' class='h-4 w-4 accent-(--theme-accent)' />
+          Sound Mode
+        </label>
+      </div>
+    </div>
+
+    <div class='mt-6 w-full text-center'>
+      <h2 data-scale-title class='text-xl font-bold text-(--theme-accent)'>
+        {scaleInfo.name}
+      </h2>
+      <p class='mt-2 text-sm text-(--theme-text)'>
+        <span class='font-semibold text-(--theme-muted)'>Notes:</span>{' '}
+        <span data-scale-notes>{scaleInfo.notes.join(' · ')}</span>
+      </p>
+      <p class='mt-1 text-sm text-(--theme-text)'>
+        <span class='font-semibold text-(--theme-muted)'>Intervals:</span>{' '}
+        <span data-scale-intervals>{scaleInfo.intervals.join(' · ')}</span>
+      </p>
+    </div>
+
+    <div
+      role='region'
+      aria-label='Scrollable scale fretboard'
+      tabindex='0'
+      class='mt-6 w-full overflow-x-auto overscroll-x-contain rounded-lg border border-(--theme-accent-strong)/40 p-2 sm:p-4'
+    >
+      <div
+        class='w-max min-w-full rounded-md border border-[#8d6245] bg-[#29160f]'
+        style='background-image: linear-gradient(90deg, rgba(24,11,7,.55), transparent 18%, rgba(255,226,185,.08) 50%, transparent 82%, rgba(24,11,7,.55)), repeating-linear-gradient(90deg, rgba(225,180,124,.045) 0 1px, transparent 1px 4px), linear-gradient(180deg, #392318 0%, #2c190f 48%, #382216 100%)'
+      >
+        <div
+          class='grid text-center text-xs font-bold text-(--theme-accent-text)'
+          style={gridStyle}
+        >
+          <div class='sticky -left-2 z-20 border-b border-r border-white/20 bg-[#29160f] px-1 py-3 sm:-left-4'>
+            String
+          </div>
+          {frets.map(fret => (
+            <div
+              class={`border-b border-r border-white/20 px-1 py-3 ${fret === 0 ? 'bg-white/10' : ''}`}
+            >
+              {fret === 0 ? 'Open' : fret}
+            </div>
+          ))}
+        </div>
+
+        {tuning.map((openNote, stringIndex) => (
+          <div data-string-row={stringIndex} class='grid' style={gridStyle}>
+            <div class='sticky -left-2 z-20 flex items-center justify-center border-b border-r border-white/20 bg-[#29160f] px-1 py-3 text-xs font-bold text-(--theme-muted) sm:-left-4'>
+              {openNote}
+            </div>
+            {frets.map(fret => {
+              const position = positionsByLocation.get(`${stringIndex}:${fret}`);
+              const markerClasses = position
+                ? position.isRoot
+                  ? 'z-10 flex h-8 min-w-8 items-center justify-center rounded-full bg-(--theme-accent) px-1 text-[11px] font-extrabold text-(--theme-page) shadow-md ring-2 ring-(--theme-accent)/50'
+                  : 'z-10 flex h-8 min-w-8 items-center justify-center rounded-full border border-(--theme-accent)/50 bg-(--theme-page)/95 px-1 text-[11px] font-extrabold text-(--theme-accent-text) shadow-md'
+                : 'hidden';
+              return (
+                <div
+                  data-fret-cell
+                  data-string-index={stringIndex}
+                  data-fret={fret}
+                  class={`relative flex h-12 items-center justify-center border-b border-r border-white/20 ${
+                    fret === 0 ? 'border-r-4 border-r-[#c5b79e]' : ''
+                  }`}
+                >
+                  <div
+                    class='pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 bg-gradient-to-b from-[#555047] via-[#fff8e8] to-[#484239] shadow-sm'
+                    style={`height: ${lineWidths[stringIndex] ?? 1}px`}
+                  />
+                  <button
+                    type='button'
+                    data-marker
+                    data-audio-note={position ? `${position.note}${position.octave}` : ''}
+                    aria-label={
+                      position
+                        ? `Play ${position.note}${position.octave}, ${position.interval}`
+                        : undefined
+                    }
+                    disabled={!position}
+                    class={markerClasses}
+                    class:list={{
+                      'cursor-pointer transition-transform active:scale-95 disabled:cursor-default disabled:active:scale-100':
+                        Boolean(position),
+                    }}
+                    title={
+                      position
+                        ? `${position.note}${position.octave} · ${position.interval}`
+                        : undefined
+                    }
+                  >
+                    {position ? position.note : ''}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class='mt-2 text-center text-xs text-(--theme-muted)'>
+      Swipe or scroll horizontally to view all frets.
+    </p>
+    <p class='mt-3 text-center text-xs text-(--theme-muted)'>
+      {instrumentName} standard tuning · {maxFrets} frets · Root notes are highlighted
+    </p>
+  </section>
+</div>
+
+<script>
+  import { getAllScales, getFretboardPositions, getScaleInfo, TUNINGS } from '../utils/scales';
+  import { initializeInstrumentAudio, playInstrumentNote } from '../utils/instrument-audio';
+  import { triggerNoteFeedback } from '../utils/note-feedback';
+
+  type Instrument = 'guitar' | 'bass' | 'ukulele';
+  type DisplayMode = 'notes' | 'intervals';
+
+  const ALL_SCALES = getAllScales();
+  const BASE_MARKER_CLASSES =
+    'z-10 flex h-8 min-w-8 items-center justify-center rounded-full px-1 text-[11px] font-extrabold shadow-md';
+  const ROOT_MARKER_CLASSES =
+    'bg-(--theme-accent) text-(--theme-page) ring-2 ring-(--theme-accent)/50';
+  const SCALE_MARKER_CLASSES =
+    'border border-(--theme-accent)/50 bg-(--theme-page)/95 text-(--theme-accent-text)';
+  function getRequiredElement<T extends Element>(container: ParentNode, selector: string): T {
+    const element = container.querySelector<T>(selector);
+    if (!element) throw new Error(`Scales view is missing required element: ${selector}`);
+    return element;
+  }
+
+  function setupScalesViews() {
+    document.querySelectorAll<HTMLElement>('[data-scales-view]').forEach(container => {
+      if (container.dataset.initialized === 'true') return;
+
+      const instrumentValue = container.dataset.instrument;
+      if (
+        instrumentValue !== 'guitar' &&
+        instrumentValue !== 'bass' &&
+        instrumentValue !== 'ukulele'
+      ) {
+        throw new Error(`Unknown scales instrument: "${instrumentValue}".`);
+      }
+      const instrument: Instrument = instrumentValue;
+      const maxFrets = Number(container.dataset.maxFrets);
+      const rootSelect = getRequiredElement<HTMLSelectElement>(container, '[data-root-select]');
+      const scaleSearch = getRequiredElement<HTMLInputElement>(container, '[data-scale-search]');
+      const scaleSelect = getRequiredElement<HTMLSelectElement>(container, '[data-scale-select]');
+      const title = getRequiredElement<HTMLElement>(container, '[data-scale-title]');
+      const notes = getRequiredElement<HTMLElement>(container, '[data-scale-notes]');
+      const intervals = getRequiredElement<HTMLElement>(container, '[data-scale-intervals]');
+      const soundModeCheckbox = getRequiredElement<HTMLInputElement>(
+        container,
+        '[data-sound-mode]',
+      );
+      const displayModeSelect = getRequiredElement<HTMLSelectElement>(
+        container,
+        '[data-display-mode]',
+      );
+      const soundModeKey =
+        instrument === 'guitar' ? 'v1-bfx-sound-mode' : `${instrument}-v1-bfx-sound-mode`;
+      let soundModeEnabled = localStorage.getItem(soundModeKey) === 'true';
+      let displayMode: DisplayMode = 'notes';
+      soundModeCheckbox.checked = soundModeEnabled;
+
+      const updateScale = () => {
+        const scaleInfo = getScaleInfo(rootSelect.value, scaleSelect.value);
+        const positions = getFretboardPositions(
+          rootSelect.value,
+          scaleSelect.value,
+          TUNINGS[instrument],
+          maxFrets,
+        );
+        const positionsByLocation = new Map(
+          positions.map(position => [`${position.stringIndex}:${position.fret}`, position]),
+        );
+
+        title.textContent = scaleInfo.name;
+        notes.textContent = scaleInfo.notes.join(' · ');
+        intervals.textContent = scaleInfo.intervals.join(' · ');
+
+        container.querySelectorAll<HTMLElement>('[data-fret-cell]').forEach(cell => {
+          const location = `${cell.dataset.stringIndex}:${cell.dataset.fret}`;
+          const position = positionsByLocation.get(location);
+          const marker = getRequiredElement<HTMLButtonElement>(cell, '[data-marker]');
+          marker.className = position
+            ? `${BASE_MARKER_CLASSES} ${position.isRoot ? ROOT_MARKER_CLASSES : SCALE_MARKER_CLASSES}`
+            : 'hidden';
+          marker.classList.toggle('cursor-pointer', Boolean(position) && soundModeEnabled);
+          marker.classList.toggle('transition-transform', Boolean(position) && soundModeEnabled);
+          marker.classList.toggle('active:scale-95', Boolean(position) && soundModeEnabled);
+          marker.disabled = !position || !soundModeEnabled;
+          marker.textContent = position
+            ? position[displayMode === 'notes' ? 'note' : 'interval']
+            : '';
+          marker.dataset.audioNote = position ? `${position.note}${position.octave}` : '';
+          marker.setAttribute(
+            'aria-label',
+            position ? `Play ${position.note}${position.octave}, ${position.interval}` : '',
+          );
+          marker.title = position
+            ? `${position.note}${position.octave} · ${position.interval}`
+            : '';
+        });
+      };
+
+      const filterScales = () => {
+        const selectedScale = scaleSelect.value;
+        const query = scaleSearch.value.trim().toLowerCase();
+        const matches = ALL_SCALES.filter(scale => scale.toLowerCase().includes(query));
+        if (!matches.includes(selectedScale)) matches.unshift(selectedScale);
+
+        scaleSelect.replaceChildren(
+          ...matches.map(scale => {
+            const option = document.createElement('option');
+            option.value = scale;
+            option.textContent = scale;
+            return option;
+          }),
+        );
+        scaleSelect.value = selectedScale;
+      };
+
+      rootSelect.addEventListener('change', updateScale);
+      scaleSelect.addEventListener('change', () => {
+        scaleSearch.value = '';
+        filterScales();
+        updateScale();
+      });
+      scaleSearch.addEventListener('input', filterScales);
+      soundModeCheckbox.addEventListener('change', () => {
+        soundModeEnabled = soundModeCheckbox.checked;
+        localStorage.setItem(soundModeKey, soundModeEnabled.toString());
+        updateScale();
+        if (soundModeEnabled) void initializeInstrumentAudio();
+      });
+      container.addEventListener('click', event => {
+        if (!soundModeEnabled || !(event.target instanceof Element)) return;
+        const marker = event.target.closest<HTMLButtonElement>('[data-marker]');
+        if (!marker || marker.disabled) return;
+        const note = marker.dataset.audioNote;
+        if (!note) throw new Error('A scale note marker has no audio note.');
+        triggerNoteFeedback(marker);
+        void playInstrumentNote(note);
+      });
+      displayModeSelect.addEventListener('change', () => {
+        const mode = displayModeSelect.value;
+        if (mode !== 'notes' && mode !== 'intervals') {
+          throw new Error(`Unknown fretboard display mode: "${mode}".`);
+        }
+        displayMode = mode;
+        updateScale();
+      });
+
+      updateScale();
+      if (soundModeEnabled) void initializeInstrumentAudio();
+      container.dataset.initialized = 'true';
+    });
+  }
+
+  setupScalesViews();
+  document.addEventListener('astro:after-swap', setupScalesViews);
+</script>

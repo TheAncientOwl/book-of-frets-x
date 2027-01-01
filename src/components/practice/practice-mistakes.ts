@@ -1,3 +1,13 @@
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2026                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file practice-mistakes.ts
+ * @author Alexandru Delegeanu
+ * @version 1.1
+ * @description Practice mistake history types and storage helpers.
+ */
 export type PracticeInstrument = 'guitar' | 'ukulele' | 'bass';
 
 type SpotMiss = {

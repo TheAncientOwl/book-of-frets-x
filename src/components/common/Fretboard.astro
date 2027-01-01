@@ -6,7 +6,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file Fretboard.astro
  * @author Alexandru Delegeanu
- * @version 1.7
+ * @version 1.9
  * @description Fretboard component
  */
 
@@ -342,8 +342,8 @@ const sharpToFlatMap: Record<string, string> = {
 </style>
 
 <script>
-  let ToneModule: typeof import('tone') | null = null;
-  let sampler: any = null;
+  import { initializeInstrumentAudio, playInstrumentNote } from '../../utils/instrument-audio';
+  import { triggerNoteFeedback } from '../../utils/note-feedback';
 
   const STRING_BASE_MIDI_BY_INSTRUMENT: Record<string, number[]> = {
     guitar: [40, 45, 50, 55, 59, 64],
@@ -380,30 +380,8 @@ const sharpToFlatMap: Record<string, string> = {
     return `${NOTES_LIST[midi % 12]}${Math.floor(midi / 12) - 1}`;
   }
 
-  async function initAudio() {
-    if (!ToneModule) ToneModule = await import('tone');
-    if (!sampler && ToneModule) {
-      sampler = new ToneModule.Sampler({
-        urls: {
-          E2: 'E2.mp3',
-          A2: 'A2.mp3',
-          D3: 'D3.mp3',
-          G3: 'G3.mp3',
-          B3: 'B3.mp3',
-          E4: 'E4.mp3',
-        },
-        baseUrl:
-          'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/MusyngKite/acoustic_guitar_steel-mp3/',
-      }).toDestination();
-    }
-  }
-
   async function playStringNote(instrument: string, stringIndex: number, fret: number) {
-    await initAudio();
-    if (!ToneModule) return;
-    await ToneModule.start();
-    if (sampler)
-      sampler.triggerAttackRelease(getNoteWithOctave(instrument, stringIndex, fret), '2n');
+    await playInstrumentNote(getNoteWithOctave(instrument, stringIndex, fret));
   }
 
   document.querySelectorAll<HTMLElement>('[data-fretboard-root]').forEach(root => {
@@ -413,8 +391,7 @@ const sharpToFlatMap: Record<string, string> = {
     const persist = root.dataset.persist === 'true';
     const interactive = root.dataset.interactive !== 'false';
     const instrument = root.dataset.instrument ?? 'guitar';
-    const storageKey = (key: string) =>
-      instrument === 'guitar' ? key : `${instrument}-${key}`;
+    const storageKey = (key: string) => (instrument === 'guitar' ? key : `${instrument}-${key}`);
     let selectedNote: string | null = persist
       ? localStorage.getItem(storageKey('v1-bfx-selected-note'))
       : null;
@@ -578,25 +555,8 @@ const sharpToFlatMap: Record<string, string> = {
     }
 
     function triggerPluckFeedback(element: HTMLElement) {
-      element.classList.add(
-        'scale-125',
-        'ring-4',
-        'ring-(--theme-success)',
-        '!bg-(--theme-success)',
-        '!text-(--theme-page)',
-        'z-30',
-      );
-      setTimeout(() => {
-        element.classList.remove(
-          'scale-125',
-          'ring-4',
-          'ring-(--theme-success)',
-          '!bg-(--theme-success)',
-          '!text-(--theme-page)',
-          'z-30',
-        );
-        updateFretboardState();
-      }, 300);
+      triggerNoteFeedback(element);
+      setTimeout(updateFretboardState, 300);
     }
 
     container.addEventListener('click', event => {
@@ -676,7 +636,7 @@ const sharpToFlatMap: Record<string, string> = {
       soundModeEnabled = (event.target as HTMLInputElement).checked;
       if (persist)
         localStorage.setItem(storageKey('v1-bfx-sound-mode'), soundModeEnabled.toString());
-      if (soundModeEnabled) void initAudio();
+      if (soundModeEnabled) void initializeInstrumentAudio();
     });
 
     window.addEventListener('fretboard:highlight', event => {
@@ -701,7 +661,7 @@ const sharpToFlatMap: Record<string, string> = {
       updateFretboardState();
     });
 
-    if (soundModeEnabled) void initAudio();
+    if (soundModeEnabled) void initializeInstrumentAudio();
     updateFretboardState();
   });
 </script>

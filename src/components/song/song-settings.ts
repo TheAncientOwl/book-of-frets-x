@@ -1,3 +1,13 @@
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2026                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file song-settings.ts
+ * @author Alexandru Delegeanu
+ * @version 1.1
+ * @description Song display settings and defaults.
+ */
 export const SONG_SETTINGS_STORAGE_KEY = 'book-of-frets-song-settings';
 
 export const DEFAULT_SONG_SETTINGS = {
@@ -63,15 +73,17 @@ export function writeSongSettings(settings: SongSettings): void {
 }
 
 export function applySongSettings(root: ParentNode, settings: SongSettings): void {
-  root.querySelectorAll<HTMLElement>('[data-song-setting], [data-song-setting-one]').forEach(element => {
-    const settingKey = element.dataset.songSetting;
-    const oneSettingKey = element.dataset.songSettingOne;
-    const visible =
-      (!settingKey || !isSongSettingKey(settingKey) || settings[settingKey]) &&
-      (!oneSettingKey || !isSongSettingKey(oneSettingKey) || settings[oneSettingKey]);
+  root
+    .querySelectorAll<HTMLElement>('[data-song-setting], [data-song-setting-one]')
+    .forEach(element => {
+      const settingKey = element.dataset.songSetting;
+      const oneSettingKey = element.dataset.songSettingOne;
+      const visible =
+        (!settingKey || !isSongSettingKey(settingKey) || settings[settingKey]) &&
+        (!oneSettingKey || !isSongSettingKey(oneSettingKey) || settings[oneSettingKey]);
 
-    element.hidden = !visible;
-    if (visible) element.style.removeProperty('display');
-    else element.style.setProperty('display', 'none');
-  });
+      element.hidden = !visible;
+      if (visible) element.style.removeProperty('display');
+      else element.style.setProperty('display', 'none');
+    });
 }

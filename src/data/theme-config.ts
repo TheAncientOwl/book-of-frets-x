@@ -1,3 +1,13 @@
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2026                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file theme-config.ts
+ * @author Alexandru Delegeanu
+ * @version 1.1
+ * @description Load the site's theme configuration.
+ */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 

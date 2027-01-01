@@ -7,12 +7,18 @@
  *
  * @file GeneralLayout.astro
  * @author Alexandru Delegeanu
- * @version 1.1
+ * @version 1.2
  * @description About page layout.
  */
 
 import AppMenu from '#components/app-menu/AppMenu.astro';
 import ThemeInitializer from '#components/ThemeInitializer.astro';
+
+interface Props {
+  title?: string;
+}
+
+const { title = '𝐁𝐨𝐨𝐤 𝐎𝐟 𝐅𝐫𝐞𝐭𝐬' } = Astro.props;
 ---
 
 <!doctype html>
@@ -65,7 +71,7 @@ import ThemeInitializer from '#components/ThemeInitializer.astro';
     <meta name='generator' content={Astro.generator} />
 
     <!-- Title -->
-    <title>𝐁𝐨𝐨𝐤 𝐎𝐟 𝐅𝐫𝐞𝐭𝐬</title>
+    <title>{title}</title>
   </head>
   <body>
     <AppMenu />
