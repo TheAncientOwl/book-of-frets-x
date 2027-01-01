@@ -6,10 +6,16 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file ScalesView.astro
  * @author Alexandru Delegeanu
- * @version 1.8
+ * @version 1.9
  * @description Shared instrument scale selector and fretboard view.
  */
-import { getAllScales, getFretboardPositions, getScaleInfo, TUNINGS } from '../utils/scales';
+import {
+  getAllScales,
+  getFretboardPatterns,
+  getFretboardPositions,
+  getScaleInfo,
+  TUNINGS,
+} from '../utils/scales';
 
 type Instrument = 'guitar' | 'bass' | 'ukulele';
 
@@ -26,6 +32,7 @@ const initialRoot = 'C';
 const initialScale = 'major';
 const scaleInfo = getScaleInfo(initialRoot, initialScale);
 const positions = getFretboardPositions(initialRoot, initialScale, tuning, maxFrets);
+const initialPattern = getFretboardPatterns(initialRoot, initialScale, tuning, maxFrets)[0];
 const positionsByLocation = new Map(
   positions.map(position => [`${position.stringIndex}:${position.fret}`, position]),
 );
@@ -57,6 +64,18 @@ const lineWidths =
           Choose a root and scale, then customize fretboard markers and sound.
         </p>
       </div>
+      <label class='mb-4 flex w-full flex-col gap-1.5 text-sm font-semibold text-(--theme-muted)'>
+        Fretboard view
+        <select
+          data-view-mode
+          class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-surface) px-3 py-2.5 text-(--theme-accent) outline-none focus:border-(--theme-accent) focus:ring-2 focus:ring-(--theme-accent)/20'
+        >
+          <option value='all' selected>
+            All notes
+          </option>
+          <option value='patterns'>Position patterns</option>
+        </select>
+      </label>
       <div class='grid gap-4 sm:grid-cols-2'>
         <label class='flex flex-col gap-1.5 text-sm font-semibold text-(--theme-muted)'>
           Root note
@@ -139,6 +158,40 @@ const lineWidths =
       </p>
     </div>
 
+    <div data-pattern-controls hidden class='mt-6 w-full'>
+      <div class='flex flex-col items-center gap-3'>
+        <div class='flex items-center justify-center gap-5'>
+          <button
+            type='button'
+            data-pattern-previous
+            aria-label='Previous fretboard pattern'
+            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-page)/60 px-4 py-2 text-lg font-bold text-(--theme-accent) transition-colors hover:bg-(--theme-accent)/10 disabled:cursor-not-allowed disabled:opacity-40'
+          >
+            ‹
+          </button>
+          <p
+            data-pattern-label
+            aria-live='polite'
+            class='min-w-32 text-center text-sm font-semibold text-(--theme-text)'
+          >
+            Pattern 1 of {getFretboardPatterns(initialRoot, initialScale, tuning, maxFrets).length}
+          </p>
+          <button
+            type='button'
+            data-pattern-next
+            aria-label='Next fretboard pattern'
+            class='rounded-lg border border-(--theme-accent-strong)/40 bg-(--theme-page)/60 px-4 py-2 text-lg font-bold text-(--theme-accent) transition-colors hover:bg-(--theme-accent)/10 disabled:cursor-not-allowed disabled:opacity-40'
+          >
+            ›
+          </button>
+        </div>
+        <p data-pattern-range class='text-xs text-(--theme-muted)'>
+          Frets {initialPattern.startFret === 0 ? 'Open' : initialPattern.startFret}–
+          {initialPattern.endFret}
+        </p>
+      </div>
+    </div>
+
     <div
       role='region'
       aria-label='Scrollable scale fretboard'
@@ -158,7 +211,12 @@ const lineWidths =
           </div>
           {frets.map(fret => (
             <div
-              class={`border-b border-r border-white/20 px-1 py-3 ${fret === 0 ? 'bg-white/10' : ''}`}
+              data-fret-header
+              data-fret={fret}
+              class:list={[
+                'border-b border-r border-white/20 px-1 py-3',
+                { 'bg-white/10': fret === 0 },
+              ]}
             >
               {fret === 0 ? 'Open' : fret}
             </div>
@@ -182,9 +240,12 @@ const lineWidths =
                   data-fret-cell
                   data-string-index={stringIndex}
                   data-fret={fret}
-                  class={`relative flex h-12 items-center justify-center border-b border-r border-white/20 ${
-                    fret === 0 ? 'border-r-4 border-r-[#c5b79e]' : ''
-                  }`}
+                  class:list={[
+                    'relative flex h-12 items-center justify-center border-b border-r border-white/20',
+                    {
+                      'border-r-4 border-r-[#c5b79e]': fret === 0,
+                    },
+                  ]}
                 >
                   <div
                     class='pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 bg-gradient-to-b from-[#555047] via-[#fff8e8] to-[#484239] shadow-sm'
@@ -230,7 +291,13 @@ const lineWidths =
 </div>
 
 <script>
-  import { getAllScales, getFretboardPositions, getScaleInfo, TUNINGS } from '../utils/scales';
+  import {
+    getAllScales,
+    getFretboardPatterns,
+    getFretboardPositions,
+    getScaleInfo,
+    TUNINGS,
+  } from '../utils/scales';
   import { initializeInstrumentAudio, playInstrumentNote } from '../utils/instrument-audio';
   import { triggerNoteFeedback } from '../utils/note-feedback';
 
@@ -278,10 +345,27 @@ const lineWidths =
         container,
         '[data-display-mode]',
       );
+      const patternLabel = getRequiredElement<HTMLElement>(container, '[data-pattern-label]');
+      const patternRange = getRequiredElement<HTMLElement>(container, '[data-pattern-range]');
+      const previousPattern = getRequiredElement<HTMLButtonElement>(
+        container,
+        '[data-pattern-previous]',
+      );
+      const nextPattern = getRequiredElement<HTMLButtonElement>(container, '[data-pattern-next]');
+      const patternControls = getRequiredElement<HTMLElement>(container, '[data-pattern-controls]');
+      const viewModeSelect = getRequiredElement<HTMLSelectElement>(container, '[data-view-mode]');
       const soundModeKey =
         instrument === 'guitar' ? 'v1-bfx-sound-mode' : `${instrument}-v1-bfx-sound-mode`;
       let soundModeEnabled = localStorage.getItem(soundModeKey) === 'true';
       let displayMode: DisplayMode = 'notes';
+      let patternIndex = 0;
+      let patternCount = getFretboardPatterns(
+        rootSelect.value,
+        scaleSelect.value,
+        TUNINGS[instrument],
+        maxFrets,
+      ).length;
+      let patternModeEnabled = false;
       soundModeCheckbox.checked = soundModeEnabled;
 
       const updateScale = () => {
@@ -292,6 +376,14 @@ const lineWidths =
           TUNINGS[instrument],
           maxFrets,
         );
+        const patterns = getFretboardPatterns(
+          rootSelect.value,
+          scaleSelect.value,
+          TUNINGS[instrument],
+          maxFrets,
+        );
+        patternCount = patterns.length;
+        const pattern = patterns[patternIndex];
         const positionsByLocation = new Map(
           positions.map(position => [`${position.stringIndex}:${position.fret}`, position]),
         );
@@ -299,29 +391,54 @@ const lineWidths =
         title.textContent = scaleInfo.name;
         notes.textContent = scaleInfo.notes.join(' · ');
         intervals.textContent = scaleInfo.intervals.join(' · ');
+        patternLabel.textContent = `Pattern ${patternIndex + 1} of ${patterns.length}`;
+        patternRange.textContent = `Frets ${pattern.startFret === 0 ? 'Open' : pattern.startFret}–${pattern.endFret}`;
+        previousPattern.disabled = patternIndex === 0;
+        nextPattern.disabled = patternIndex === patterns.length - 1;
+        patternControls.hidden = !patternModeEnabled;
+        viewModeSelect.value = patternModeEnabled ? 'patterns' : 'all';
 
         container.querySelectorAll<HTMLElement>('[data-fret-cell]').forEach(cell => {
           const location = `${cell.dataset.stringIndex}:${cell.dataset.fret}`;
+          const fret = Number(cell.dataset.fret);
           const position = positionsByLocation.get(location);
+          const isInPattern = fret >= pattern.startFret && fret <= pattern.endFret;
+          const visiblePosition =
+            position && (!patternModeEnabled || isInPattern) ? position : null;
           const marker = getRequiredElement<HTMLButtonElement>(cell, '[data-marker]');
-          marker.className = position
-            ? `${BASE_MARKER_CLASSES} ${position.isRoot ? ROOT_MARKER_CLASSES : SCALE_MARKER_CLASSES}`
+          marker.className = visiblePosition
+            ? `${BASE_MARKER_CLASSES} ${visiblePosition.isRoot ? ROOT_MARKER_CLASSES : SCALE_MARKER_CLASSES}`
             : 'hidden';
-          marker.classList.toggle('cursor-pointer', Boolean(position) && soundModeEnabled);
-          marker.classList.toggle('transition-transform', Boolean(position) && soundModeEnabled);
-          marker.classList.toggle('active:scale-95', Boolean(position) && soundModeEnabled);
-          marker.disabled = !position || !soundModeEnabled;
-          marker.textContent = position
-            ? position[displayMode === 'notes' ? 'note' : 'interval']
+          marker.classList.toggle('cursor-pointer', Boolean(visiblePosition) && soundModeEnabled);
+          marker.classList.toggle(
+            'transition-transform',
+            Boolean(visiblePosition) && soundModeEnabled,
+          );
+          marker.classList.toggle('active:scale-95', Boolean(visiblePosition) && soundModeEnabled);
+          marker.disabled = !visiblePosition || !soundModeEnabled;
+          marker.textContent = visiblePosition
+            ? visiblePosition[displayMode === 'notes' ? 'note' : 'interval']
             : '';
-          marker.dataset.audioNote = position ? `${position.note}${position.octave}` : '';
+          marker.dataset.audioNote = visiblePosition
+            ? `${visiblePosition.note}${visiblePosition.octave}`
+            : '';
           marker.setAttribute(
             'aria-label',
-            position ? `Play ${position.note}${position.octave}, ${position.interval}` : '',
+            visiblePosition
+              ? `Play ${visiblePosition.note}${visiblePosition.octave}, ${visiblePosition.interval}`
+              : '',
           );
-          marker.title = position
-            ? `${position.note}${position.octave} · ${position.interval}`
+          marker.title = visiblePosition
+            ? `${visiblePosition.note}${visiblePosition.octave} · ${visiblePosition.interval}`
             : '';
+          cell.classList.toggle('bg-(--theme-accent)/10', patternModeEnabled && isInPattern);
+        });
+        container.querySelectorAll<HTMLElement>('[data-fret-header]').forEach(header => {
+          const fret = Number(header.dataset.fret);
+          header.classList.toggle(
+            'bg-(--theme-accent)/15',
+            patternModeEnabled && fret >= pattern.startFret && fret <= pattern.endFret,
+          );
         });
       };
 
@@ -343,6 +460,24 @@ const lineWidths =
       };
 
       rootSelect.addEventListener('change', updateScale);
+      previousPattern.addEventListener('click', () => {
+        if (patternIndex === 0) return;
+        patternIndex -= 1;
+        updateScale();
+      });
+      nextPattern.addEventListener('click', () => {
+        if (patternIndex >= patternCount - 1) return;
+        patternIndex += 1;
+        updateScale();
+      });
+      viewModeSelect.addEventListener('change', () => {
+        const mode = viewModeSelect.value;
+        if (mode !== 'all' && mode !== 'patterns') {
+          throw new Error(`Unknown scales view mode: "${mode}".`);
+        }
+        patternModeEnabled = mode === 'patterns';
+        updateScale();
+      });
       scaleSelect.addEventListener('change', () => {
         scaleSearch.value = '';
         filterScales();

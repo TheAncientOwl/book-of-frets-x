@@ -5,7 +5,7 @@
  * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
  * @file scales.ts
  * @author Alexandru Delegeanu
- * @version 1.1
+ * @version 1.2
  * @description Tonal scale metadata and instrument fretboard mapping.
  */
 import { Interval, Note, Scale } from 'tonal';
@@ -35,6 +35,15 @@ export interface FretboardPosition {
   interval: string;
   isRoot: boolean;
 }
+
+/** A five-fret window of scale notes on the fretboard. */
+export interface FretboardPattern {
+  startFret: number;
+  endFret: number;
+  positions: FretboardPosition[];
+}
+
+const PATTERN_FRET_SPAN = 5;
 
 /** Return all scale names known to Tonal, sorted alphabetically. */
 export function getAllScales(): string[] {
@@ -117,5 +126,28 @@ export function getFretboardPositions(
         isRoot: midi % 12 === rootChroma,
       };
     }).filter((position): position is FretboardPosition => position !== null);
+  });
+}
+
+/** Return overlapping five-fret scale positions, shifted one fret at a time. */
+export function getFretboardPatterns(
+  root: string,
+  scaleName: string,
+  tuning: readonly string[] = TUNINGS.guitar,
+  maxFrets = 15,
+): FretboardPattern[] {
+  const positions = getFretboardPositions(root, scaleName, tuning, maxFrets);
+  const lastStartFret = Math.max(0, maxFrets - PATTERN_FRET_SPAN + 1);
+
+  return Array.from({ length: lastStartFret + 1 }, (_, index) => {
+    const startFret = index;
+    const endFret = Math.min(startFret + PATTERN_FRET_SPAN - 1, maxFrets);
+    return {
+      startFret,
+      endFret,
+      positions: positions.filter(
+        position => position.fret >= startFret && position.fret <= endFret,
+      ),
+    };
   });
 }
