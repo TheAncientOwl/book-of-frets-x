@@ -32,9 +32,15 @@ const { instrument = 'guitar' } = Astro.props;
       </button>
     </div>
 
-    <div class='mb-2 flex items-center justify-center gap-2 text-[10px] text-(--theme-subtle)' aria-label='Heat map intensity legend'>
+    <div
+      class='mb-2 flex items-center justify-center gap-2 text-[10px] text-(--theme-subtle)'
+      aria-label='Heat map intensity legend'
+    >
       <span>Fewer misses</span>
-      <span class='h-3 w-20 rounded-sm bg-gradient-to-r from-(--theme-page) to-(--theme-error-strong)' aria-hidden='true'></span>
+      <span
+        class='h-3 w-20 rounded-sm bg-linear-to-r from-(--theme-page) to-(--theme-error-strong)'
+        aria-hidden='true'
+      ></span>
       <span>More</span>
     </div>
 
