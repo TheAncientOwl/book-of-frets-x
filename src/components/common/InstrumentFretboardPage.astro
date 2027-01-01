@@ -1,0 +1,34 @@
+---
+/**
+ * --------------------------------------------------------------------------- *
+ *                     Copyright (c) by BookOfFretsX 2026                      *
+ * --------------------------------------------------------------------------- *
+ * @license https://github.com/TheAncientOwl/book-of-frets-x/blob/main/LICENSE
+ * @file common/InstrumentFretboardPage.astro
+ * @author Alexandru Delegeanu
+ * @version 1.0
+ * @description Shared page layout for instrument fretboard explorers.
+ */
+
+import Fretboard from '#components/common/Fretboard.astro';
+import PageHeader from '#components/common/PageHeader.astro';
+import GeneralLayout from '#layouts/GeneralLayout.astro';
+
+interface Props {
+  id: string;
+  instrument?: 'guitar' | 'ukulele' | 'bass';
+}
+
+const { id, instrument = 'guitar' } = Astro.props;
+---
+
+<GeneralLayout>
+  <div class='bg-(--theme-page) min-h-dvh flex justify-center text-(--theme-text)'>
+    <div class='w-full max-w-xl flex flex-col items-center bg-(--theme-surface) p-6 rounded-xl shadow-2xl'>
+      <PageHeader>
+        <slot />
+      </PageHeader>
+      <Fretboard id={id} instrument={instrument} showFretCountControl={true} />
+    </div>
+  </div>
+</GeneralLayout>
